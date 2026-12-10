@@ -61,8 +61,7 @@ The database guide (schema changes, seeding, rollbacks) is in [backend/README.md
 
 ## For developers
 
-The rest of this file is about the code. [AGENTS.md](AGENTS.md) is the map of conventions and
-architecture, and [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md)
+The rest of this file is about the code. [AGENTS.md](AGENTS.md) holds the rules for working on it, and [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md)
 go into each app.
 
 ### Layout
@@ -71,8 +70,10 @@ go into each app.
 cooking-assistant/
 ├── package.json     orchestration scripts (concurrently)
 ├── CHANGELOG.md     single changelog for the whole project
-├── AGENTS.md        notes for AI coding agents (also useful for humans)
-├── e2e/             Playwright smoke suite (npm run test:e2e)
+├── AGENTS.md        rules for AI coding agents (also useful for humans)
+├── CONTRIBUTING.md  versioning, commits, PRs and CI gates
+├── e2e/             Playwright smoke suite (npm run test:e2e, see e2e/README.md)
+├── deploy/          production stack files (see deploy/README.md)
 ├── backend/         Express + PostgreSQL API on :3000  (see backend/README.md)
 └── frontend/        React + Next.js app on :8080       (see frontend/README.md)
 ```
@@ -95,56 +96,19 @@ npm run test:db          # backend repository tests against a real Postgres (nee
 npm run bump             # set the shared release version by hand (normally happens automatically on commit)
 ```
 
-### Versioning and changelog
+### Versioning, releases and deployment
 
 The whole project shares ONE version, kept in the root [package.json](package.json), and there is ONE
-[CHANGELOG.md](CHANGELOG.md).
+[CHANGELOG.md](CHANGELOG.md). A release bumps `backend/package.json` and/or `frontend/package.json` only for
+the side it changed, so a package version means "the last release this package changed in". The bump
+happens on its own when you commit on a `release/X.Y` branch.
 
-How to track it:
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the whole workflow: branches, commits, pull requests, the
+changelog, the CI gates and the hotfix flow.
 
-- Every release bumps the shared version by one (e.g. 1.3 -> 1.4).
-- A release bumps `backend/package.json` and/or `frontend/package.json` up to the shared number, but
-  only for the side(s) it actually changed. The untouched side keeps its old number. So a package
-  version means "the last release this package changed in" and may skip numbers - it is a marker, not
-  strict SemVer.
-- [CHANGELOG.md](CHANGELOG.md) records each version with `### Backend` / `### Frontend` sections.
-
-Workflow: branch from `main` as `release/X.Y`, make the change, add a changelog entry, commit, push,
-open a PR for review. No version tags (a `v*` tag only triggers a deploy, see below). The version bumps itself on commit (see `npm run bump` above) - no
-manual step needed.
-
-> We used to keep three independent versions and three changelogs with tag conventions. For a two-app
-> project that was more overhead than value, so we consolidated to the single version + single
-> changelog described above. See the note at the top of [CHANGELOG.md](CHANGELOG.md).
-
-### Production deployment
-
-Deployment is tag-triggered: push a `v*` tag and [.github/workflows/deploy.yml](.github/workflows/deploy.yml)
-builds both Docker images for `linux/arm64`, pushes them to GHCR, then connects to the server over SSH and
-runs [deploy/deploy.sh](deploy/deploy.sh) - which applies migrations, starts the new containers, and waits
-for both of them to report healthy, then checks the site and the API through the proxy - restoring the previous image tag automatically if anything fails.
-
-```bash
-git tag v2.0
-git push origin v2.0
-```
-
-The same workflow can be started manually from the Actions tab to re-deploy or roll back to any published
-tag without inventing a new one; it rebuilds the source of that exact tag.
-
-Infrastructure: a single self-hosted ARM server (Ubuntu 24.04, Frankfurt) running Docker, with Caddy as a
-shared reverse proxy that obtains and renews HTTPS certificates automatically, PostgreSQL in a container
-next to the app, and GHCR for images. The shape of the deployed stack lives in [deploy/](deploy/); secrets
-live only in a `.env` on the server and never in the repo - see [deploy/.env.example](deploy/.env.example)
-for the variables it must define.
-
-### How we work (contributing)
-
-- **Branch from `main`** named after the release (`release/X.Y`); never commit straight to `main` (a `pre-push` hook blocks it). Open a PR for review.
-- **One commit = code change + version bump + changelog entry**, bundled together. Commit title: `<version>: <short description>` (e.g. `1.27: fix purchase-edit stock recalculation`).
-- **PR description: short and to the point** - an `Added:` and/or `Fixed:` bullet list of what changed in user-facing terms. Omit a section if it has nothing. No "Checks" line, no version tags, no co-author trailer.
-- **Quality gates must pass to merge:** CI runs a Prettier check and a license-line check plus, on both sides, ESLint, a `tsc` typecheck, a SonarJS lint, and Jest with coverage (80% gate); the frontend also runs a production build and Stylelint, and the e2e suite is linted and type-checked. Two more jobs run the slower suites on every PR: a Playwright e2e smoke test (real browser, live dev stack) and a backend repository suite against a real Postgres (Testcontainers). A `ci-success` job aggregates them all. The quick suite also runs locally on `pre-commit` (Husky + lint-staged), and `pre-push` blocks pushing to `main` and runs the frontend build. Reproduce the quick gate in one command with `npm run verify` (e2e/db-integration are separate - see `test:e2e`/`test:db` above). For pure ops-only commits (`.github/workflows/`, `.husky/`, docs) use `git skip-checks commit -m "..."` / `git skip-checks push origin <branch>` - a repo-local alias (auto-installed on `npm install`) that runs the command with `SKIP_CHECKS=1`. On commit it skips the local pre-commit hooks and auto-stamps `[skip-checks]` onto the commit subject so the CI jobs skip too (the required `ci-success` gate still passes) - unless the change touches `backend/src` or `frontend/src`, where CI ignores the marker and runs everything; on push it also skips the frontend build. It is scoped to that one command, so a plain `git commit` afterwards runs the full checks. The direct-push-to-`main` block is never bypassed. In CI a `gate` job reads the head commit message (on a PR too), so `[skip-checks]` in the commit skips the jobs on both push and PR - no need to put it in the PR title.
-- **Urgent hotfix:** branch as `hotfix/X.Y.Z` (the exact patch version, e.g. `hotfix/3.9.1`) instead of `release/X.Y`. This is automatic - no `skip-checks` typing needed. `pre-commit` still auto-bumps the version (the branch name already is the target, nothing to guess) but runs only `typecheck` on both sides instead of the full lint/test/stylelint suite; `prepare-commit-msg` auto-stamps `[skip-checks]`, but since a hotfix changes application code, CI still runs in full on the PR; `pre-push` auto-skips the frontend build. Everything else is unchanged - still a PR into `main`, the direct-push-to-`main` block still applies, still no tags from Claude. It triggers on branch name alone (no file-path check), so reserve it for small, already-understood fixes - typecheck is the one guardrail that always still runs.
+Deployment is tag-triggered: a `v*` tag builds both Docker images for `linux/arm64`, pushes them to GHCR
+and deploys them to a self-hosted ARM server behind Caddy, rolling back on its own if a health check
+fails. The deployed stack and how it is run are described in [deploy/README.md](deploy/README.md).
 
 ### Tech stack
 
@@ -154,7 +118,7 @@ for the variables it must define.
 - Infra: Docker multi-stage builds (arm64), GHCR, GitHub Actions, Docker Compose on a self-hosted ARM server, Caddy with automatic HTTPS
 - Tests: Jest on both sides (backend ts-jest + Supertest, frontend @swc/jest + React Testing Library + jsdom, 80% coverage gate each) plus a Playwright e2e suite and a Testcontainers real-Postgres repository suite
 
-Both sides have a Jest test suite with an 80% coverage gate: backend (`npm --prefix backend test`) uses ts-jest + Supertest with fake repositories; frontend (`npm --prefix frontend test`) uses @swc/jest + React Testing Library + jsdom (~390 test files). Run `npm test` from the root to run both. The e2e suite (`npm run test:e2e`) drives real login/CRUD flows through Chromium; the db-integration suite (`npm run test:db`) runs backend repositories against a real Postgres started by Testcontainers - Docker must be running locally for that one (GitHub-hosted CI runners already have Docker running, so nothing to configure there).
+Docker must be running locally for the Testcontainers suite; GitHub-hosted CI runners already have it.
 
 ## License
 

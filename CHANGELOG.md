@@ -20,6 +20,8 @@ changelogs and the tags and now track everything here against one shared version
 
 ## Unreleased
 
+## 5.4 - 2026-12-10
+
 ### Backend
 
 - Security: the server's start-up line now logs the address it is actually listening on, read from the open socket, instead of a value taken from the configuration object that also holds the secrets. Code scanning had flagged it as a possible leak of sensitive data.
@@ -28,6 +30,7 @@ changelogs and the tags and now track everything here against one shared version
 
 - Security: cross-spawn 7.1.2 (argument injection on Windows), minimatch 11.0.12 (denial of service through crafted patterns) in all three packages, and node-pg-migrate 9.0.1, which moves to a glob release without the pattern-expansion issue. None of them was reachable from the running app.
 - Changed: the minor and patch updates released since 5.3 (typescript-eslint 8.74, Redux Toolkit 2.16, lucide-react 1.84, recharts 3.11, sharp 0.35.6, testcontainers 12.2.2 and the lint tooling around them). The new typescript-eslint sees that `React` is only ever used as a type under the automatic JSX runtime, so those imports are now type-only, and zod's deprecated `message` option on custom checks became `error`.
+- Changed: the developer docs are reorganised. The agent instructions are now a short set of rules, and the reference detail lives next to the code it describes: the backend and frontend READMEs, a new CONTRIBUTING.md for the release process and CI, and new READMEs for the production stack and the end-to-end suite.
 
 ## 5.3 - 2026-11-25
 

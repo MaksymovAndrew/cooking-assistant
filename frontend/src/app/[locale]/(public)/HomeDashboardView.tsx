@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import type React from "react";
 
 import { HomeDashboard } from "components/home/HomeDashboard";
 import { AppShell } from "components/layout/AppShell";

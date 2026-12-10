@@ -1,5 +1,5 @@
 import { ChefHat, Flame } from "lucide-react";
-import React from "react";
+import type React from "react";
 
 import type { FavouriteToggle } from "hooks/useFavouriteToggle";
 

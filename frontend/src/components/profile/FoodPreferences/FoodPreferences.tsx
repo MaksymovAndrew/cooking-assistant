@@ -1,5 +1,5 @@
 import { ArrowDown, Heart, ListFilter } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDietPreferences } from "hooks/useDietPreferences";

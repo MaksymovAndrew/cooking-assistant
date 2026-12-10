@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
-import React, { useRef } from "react";
+import type React from "react";
+import { useRef } from "react";
 
 import { FLIP_ID_ATTRIBUTE, useFlipAnimation } from "hooks/useFlipAnimation";
 

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { type Locale, LOCALE_NAMES, LOCALES } from "constants/locales";
 

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { AvoidPill } from "components/ui/AvoidPill";
 import { RatingSummary } from "components/ui/RatingSummary";

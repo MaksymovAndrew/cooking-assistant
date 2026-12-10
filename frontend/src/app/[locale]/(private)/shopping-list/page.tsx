@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
+import type React from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useFlipAnimation } from "hooks/useFlipAnimation";

@@ -1,4 +1,5 @@
-import React, { useId, useRef, useState } from "react";
+import type React from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { RATING_VALUES } from "constants/ratings";

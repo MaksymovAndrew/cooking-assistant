@@ -1,5 +1,5 @@
 import { ShoppingCart } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { ShoppingListSkeleton } from "components/shopping-list/ShoppingListSkeleton";

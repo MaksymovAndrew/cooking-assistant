@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
-import React, { useEffect, useRef } from "react";
+import type React from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Locale } from "constants/locales";

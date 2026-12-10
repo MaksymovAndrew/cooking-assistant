@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import type { MoveDirection } from "types/reorder";
 import type { ShoppingListItem } from "types/shoppingList";

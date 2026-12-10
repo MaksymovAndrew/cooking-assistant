@@ -1,5 +1,6 @@
 import { ChevronDown, Languages } from "lucide-react";
-import React, { useRef, useState } from "react";
+import type React from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LOCALE_BADGES, LOCALE_NAMES } from "constants/locales";

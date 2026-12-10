@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 import type { RecipeFilterParams } from "types/recipe";
 import type { RecipeTypeSummary } from "types/recipeType";

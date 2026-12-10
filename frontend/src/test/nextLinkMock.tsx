@@ -1,5 +1,4 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
-import React from "react";
 
 import { useRouter } from "./nextNavigationMock";
 

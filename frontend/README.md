@@ -66,7 +66,9 @@ reverse proxy targets that port ([../deploy/Caddyfile](../deploy/Caddyfile)).
 `GET /health` ([src/app/health/route.ts](src/app/health/route.ts)) is the container liveness probe -
 the one route handler in the app, and a deliberate exception to the rule that all HTTP goes through
 the `api/` layer, which is about the product's own API. It has to be a route of its own: probing `/`
-would run a full render, and a request to the backend, every fifteen seconds.
+would run a full render, and a request to the backend, every fifteen seconds. Everything the product itself
+serves over HTTP belongs to the backend and is reached through the `api/` layer - do not add a second route
+handler to move application logic into the frontend process.
 
 Both build-args are passed from GitHub Actions and baked in - pointing the image at a different API
 or origin means rebuilding it, not restarting it.
@@ -75,6 +77,21 @@ or origin means rebuilding it, not restarting it.
 has to pass `x-forwarded-for` through unchanged, so the backend's rate limiter keeps attributing the
 request to the real visitor. Without it every rendered request arrives from the frontend container's
 own address and the whole site looks like one very busy client to the limiter.
+
+## Security headers
+
+The app domain sends its own. `next.config.ts` (`SECURITY_HEADERS`) sets `Strict-Transport-Security` (the
+API's own policy: one year, `includeSubDomains`, `preload`), `X-Frame-Options`, `nosniff`,
+`Referrer-Policy` and `Permissions-Policy` on everything. The Content-Security-Policy comes from
+`proxy.ts` instead, because it carries a nonce minted per request (`utils/contentSecurityPolicy.ts`):
+`script-src 'self' 'nonce-…' 'strict-dynamic'` (plus `'unsafe-eval'` in development only, which React's
+dev build needs), `frame-ancestors`, `object-src`, `base-uri`, `form-action`, and an `img-src` that
+allowlists the API origin (photos are served from there).
+
+- The proxy puts the policy on the request as well as the response - Next reads the nonce off the request's policy and stamps it on every script it renders - and passes the bare nonce as `x-nonce`, which the root layout reads for the one inline script it writes itself, the pre-paint theme script.
+- `app/ThemeInitScript.tsx` puts that script into the server HTML through `useServerInsertedHTML` and never renders it in React: a 404 is Next's error shell rendered on the client, where React would create a script that never runs (and warn), and the shell gets the script this way too; `ThemeManager` sets `data-theme` in a layout effect, since that client render rebuilds `<html>` without it.
+- This works only because every page renders per request (the layout reads cookies); a statically generated page would carry no nonce and its scripts would be blocked.
+- Any new inline `<script>` needs that nonce, and JSON-LD needs none (a data block never executes). A new image host has to join `img-src`, or every image from it silently fails to load.
 
 ## Environment
 
@@ -230,6 +247,10 @@ Data flow: page/hook -> RTK Query hook (`redux/services/*`) -> `axiosBaseQuery` 
   redirected. `Link` and `useAppRouter` put every path from `constants/routes.ts` into the page's
   language themselves, so a call site never writes a prefix; anything that compares against a route
   (the active nav item, the public-path check, the login redirect) reads `stripLocale(pathname)`.
+  `utils/localePath.ts` (`localizePath`, `stripLocale`) is the only place a prefix is added or removed, and
+  the language list is `LOCALES` in `constants/locales.ts`. `[locale]/layout.tsx` answers `notFound()` for
+  an unknown language; `sitemap.ts`, `robots.ts`, `manifest.ts`, the app icons, `global-error.tsx` and
+  `health/route.ts` stay outside the segment.
 - **Switching language is a full page load.** `LanguageSwitcher` (guest header, account menu, Settings,
   the sign-in pages) and the registration page's own select call `useSwitchLocale`, which writes the
   `NEXT_LOCALE` cookie, saves a signed-in account's language with `PUT /me/locale`, and loads the same
@@ -262,7 +283,8 @@ Data flow: page/hook -> RTK Query hook (`redux/services/*`) -> `axiosBaseQuery` 
   the API stays the only place a token is verified. Both have a request deadline: a hung API would
   otherwise pile up renders until this container failed its own health check. Importing the module
   from a client component is a build error (`server-only`).
-- **Metadata is a per-route fact.** Each public page has its own `generateMetadata`, and the two list
+- **Metadata is a per-route fact.** Each public page has its own `generateMetadata` (the root layout
+  deliberately sets no canonical), and the two list
   pages point every filtered permutation back at one canonical URL. A record that does not exist
   answers a real HTTP 404. Two things make that work and neither is optional: `htmlLimitedBots: /.*/`
   in `next.config.ts`, so Next waits for `generateMetadata` rather than streaming it in afterwards,
@@ -275,6 +297,24 @@ Data flow: page/hook -> RTK Query hook (`redux/services/*`) -> `axiosBaseQuery` 
   language - the private prefixes plus `UNINDEXED_AUTH_PATHS`, the reset-password and verify-email
   pages an emailed link opens, which are also `noindex` themselves; the `(private)` layout carries one
   `noindex` for the group.
+- **Link previews and structured data.** Each public route has an `opengraph-image.tsx` rendering a
+  1200x630 card through `next/og` (`SocialCard`, drawn by `app/socialImage.tsx`, which loads the brand
+  fonts once - Lora covers the Cyrillic Fraunces lacks, the same pairing `styles/_fonts.scss` makes for
+  the pages with a Cyrillic-only `unicode-range` face in the Fraunces family); the two listings re-export
+  the root one. A recipe or menu with a photo previews as that photo instead: its page sets
+  `openGraph.images` to the server's JPEG rendition through `socialMetadata`/`photoSocialImage`, and a
+  page's own images win over the file-based card. Three things here are easy to break: every page that
+  sets `openGraph` must go through `socialMetadata` (a child's `openGraph` replaces the parent's
+  wholesale, dropping the large card type), the `images` key must be left out rather than set to
+  `undefined` (an undefined one wipes the generated card), and `generateImageMetadata` must not fetch -
+  Next also calls it as `generateStaticParams`, where reading the session cookie throws, which is why the
+  card is declared unconditionally. The renderer calls every component as a plain function, so a card can
+  use only inline styles and server-safe components - a `lucide-react` icon (a client component) makes it 500. `socialMetadata` takes the page's path and locale for `og:url`, `og:locale` and the alternate
+  locales. The detail pages also carry `schema.org` JSON-LD (`Recipe`, and an `ItemList` of recipe pages
+  for a menu) through `components/seo/JsonLd`, which escapes `<` so a title cannot close the script tag.
+- **Photos.** The recipe and menu heroes offer the browser both widths (`mediaSrcSet` in
+  `utils/mediaUrl.ts`) with `sizes` and a `width`/`height`, so a phone fetches the 400 px rendition and
+  the frame is held before the image arrives.
 - **The app can be installed.** `app/manifest.ts` is one manifest for every language, its icons drawn
   by `app/icon.tsx` (192 and 512 px, at `/icon/<size>`) and `app/apple-icon.tsx`; the proxy's matcher
   skips both icon paths, since rewritten under a language they would 404. The viewport's `themeColor` is
@@ -317,7 +357,20 @@ cookie the status stays `checking` and `/me` still decides. [src/hooks/useIsHydr
 and the first client render, true from the next one on: `useLoginLockout` uses it to read stored state
 without a mismatch, and `Button` uses it to keep a `type="submit"` button disabled until hydration - a
 submit landing earlier is a native browser submit that would put every field, passwords included, in the
-URL.
+URL. Since the public pages arrive fully rendered, the same gate covers **any** control whose only
+behaviour is a click handler: `Button` disables itself whenever it carries an `onClick`, and the
+hand-rolled action buttons (`OwnerActions`, `ShareButton`, `ThemeToggle`, the account-menu trigger) do it
+with `useIsHydrated` directly. A press that lands before hydration is swallowed without a trace, so a
+button must not look ready while it is not.
+
+**Per-viewer state on a server-rendered page comes from the record, not the session.** Search and detail
+responses carry `isOwner`, `isFavourite`, `containsAvoided`, `tags` and `myRating` computed for the
+requester, and `isFavourite`, `containsAvoided` and `tags` are `null` exactly when the request had no
+session (`myRating` is also `null` for a viewer who hasn't voted, so it cannot tell a guest apart). A page
+decides its guest branch from that (`isFavourite === null`) - the client `session` slice is still
+`checking` during the first paint, and reading it there flashed the "Log in for the full experience" CTA
+at signed-in visitors. Client-only UI with no record to read (filter popovers) keeps using
+`selectViewerCapabilities`.
 
 ### Routes
 
@@ -351,13 +404,55 @@ instead: `useRecipePickerSearch` pages through `/recipes-by-filters` ("Show more
 keeps the picked recipes as objects (`useSelectedRecipes`, `utils/menuFormRecipes.ts`), so nothing
 downloads every recipe first.
 
+For no-argument endpoints and empty mutation responses use `null`, not `void` (the strict lint config
+rejects `void` in call type-arguments). Each slice's selectors live in a separate
+`redux/selectors/<domain>Selectors.ts` - never inline in the slice or in components.
+
+### Invalidate across domains whenever the backend cascades
+
+A mutation must invalidate every tag type its write touches server-side, not just its own - deleting a
+recipe also invalidates `Menu` (the delete cascades into `menu_recipe`, changing menu contents and recipe
+counts); pantry writes invalidate `Recipe/LIST` (the `in_pantry` filter's results change) and `Menu` (a
+menu's missing ingredients are measured against the pantry); a recipe update or a recipe photo
+invalidates `Menu` as well, since a menu shows its recipes' titles, ingredients, calories and photos; and
+a profile update invalidates `Recipe` and `Menu`, whose cards show the author's name and avatar. Missing
+one leaves a stale screen that only fixes itself after `keepUnusedDataFor` expires.
+
+### Optimistic updates
+
+- The shopping list is the one list patched optimistically in the RTK Query cache itself (`onQueryStarted` + `updateQueryData` in `shoppingListApi`): a tick or a reorder shows at once and is undone if the request fails, and both still invalidate the list, so the refetch after the write replaces whatever an overlapping refetch brought back from before it. Other pages put catalog ingredients on the list through `useAddToShoppingList`, whose success toast carries a link to the list.
+- The pantry's purchase history edits a lot in local state instead and saves it on Enter or when the field loses focus (`usePurchaseItemEdit`); a failed save puts the saved quantity back (`usePurchaseHistory`), and focus returns to the row's edit button.
+- The heart is `FavouriteButton` driven by `useFavouriteToggle` (optimistic, rolls back on failure, disabled until hydrated); it invalidates the record's tag plus its `LIST` tag, so a favourites-filtered list picks up a newly added item. `useRatingControl` is optimistic the same way and also shifts the average locally, since a server-rendered detail page has no cache entry to refetch.
+- The avoid list is edited optimistically in `dietPreferencesApi` (every write also invalidates `Recipe`), and pages that already hold ingredients mark avoided ones through `useAvoidedIngredients`.
+- The recipe page keeps its tag assignment in `useRecipeTags`, since the page itself is server-rendered, and saves it latest-wins: every change sends the whole set, and a failed save puts the selection back on the newest save that has not failed, so an older save failing late never drops newer tags.
+- The shopping list's rows and cards glide to their new places through `useFlipAnimation` (FLIP on the Web Animations API, keyed by `data-flip-id`, skips elements that are not laid out and honours reduced motion itself, since the global CSS rule does not reach WAAPI) - reuse it for any other list that reorders.
+- `ContentCard` is an `<article>` whose title link is stretched over the whole card with `::after`; the heart sits above it as a sibling button - never put a button inside the card link, which is invalid markup and turns the press into a navigation.
+
+### Search and filtering
+
+Each list declares a registry of filter descriptors ([src/utils/filters/](src/utils/filters/):
+`recipeFilterDefs.ts`, `menuFilterDefs.ts`, built from the `textFilter`/`idListFilter`/
+`numericRangeFilter`/`booleanFilter`/`enumFilter` factories), and everything derived - request params,
+the active-filter chips, the badge count, reset - comes out of that one registry via `filterState.ts`.
+`useListFilters` is URL-backed (the URL is the single source of truth, which is what makes a filtered
+view shareable); `useClientFilters` keeps local state. Adding a filter should be one registry entry plus
+one control, nothing else. Three rules the framework depends on:
+
+- **Write multiple filter keys with `setValues`, not repeated `setValue`.** Each `setValue` closes over the same `searchParams` from its render, so N sequential calls in one handler all read pre-update state and only the last survives. Pinned by a test in `hooks/__tests__/useListFilters.test.ts`.
+- **Free-text inputs are debounced and write with `{ replace: true }`.** `SearchField` and the cooking-time range fields (via `useDebouncedFieldSync`) commit ~300ms after typing stops; without `replace` every keystroke would push its own history entry and fire its own request.
+- **A reset that leaves a debounced field's committed value unchanged must remount it.** The field syncs from its `value` prop, so clearing a field that was already `""` produces no prop change - a still-pending edit would commit right after the reset and silently re-apply what the user just cleared. Callers bump a `key` (`searchResetKey` / `popoverResetKey` in `RecipeListView`/`RecipeFilterPanel`) instead of relying on the prop.
+
 A page never says "empty" while it is loading or has failed. `AsyncContent` shows a `ContentSkeleton`
 while its data loads and an `ErrorState` with a retry when it fails, and `combineQueryStatus`
 (`utils/queryStatus.ts`) folds several queries into one answer whose retry refetches only the failed
 ones - the pantry, profile and settings pages are built on them. The edit pages go through
 `EditRecordGate` (`resolveEditPageState` in `utils/editPageState.ts`): the form appears only for a
 record that exists and is the viewer's own, and a 400, a 404 or someone else's record gets a "can't be
-edited" state instead of an empty form.
+edited" state instead of an empty form. `getQueryErrorMessage(t, error)` takes the caller's `t`, like every
+helper that translates.
+
+The stats page draws the server's aggregates (`/recipes-stats`, `/menus-stats`) with Recharts instead of
+aggregating records itself.
 
 ## Modals - one queue, one renderer
 
@@ -541,6 +636,7 @@ an 80% global threshold (branches/functions/lines/statements).
 Read [src/test/jest.setup.ts](src/test/jest.setup.ts) and [jest.config.cjs](jest.config.cjs) before
 writing tests. Conventions:
 
+- A test pins behaviour: a business rule, a security guarantee, what a user sees, the requests the app sends. Never add one to raise coverage - the 80% gate is a floor, not a target.
 - Co-located `__tests__/`, named `<Unit>.test.ts(x)`; `it("should ...")` names.
 - Prefer `act` over `waitFor` (per the repo rule); render hooks with `renderHook`.
 - Use `renderWithRouter` from [src/test/router.tsx](src/test/router.tsx) (defaults to a non-root route
@@ -569,8 +665,23 @@ writing tests. Conventions:
 - A new route is a folder under `src/app/` in the group matching its access, holding the page as
   `page.tsx` (plus `page.module.scss` and `__tests__/page.test.tsx` beside it); add its path to
   [src/constants/routes.ts](src/constants/routes.ts) as well.
-- Hand-authored SVG icons (not from `lucide-react`) live in `src/components/icons/`, one component per
-  file, path data traced verbatim from the design mockups.
+- Icons: prefer a `lucide-react` icon when one genuinely fits; hand-author a component only when nothing
+  in Lucide matches the concept. Hand-authored icons live in `src/components/icons/`, one component per
+  file, never an inline `<svg>` copied into a page - typed with a shared `{ size?: number; className?: string }`
+  props shape and themed via `stroke="currentColor"`. An icon with size-dependent detail tiers gets one
+  component per tier (see `DonburiMark*.tsx`) rather than branching path data inside one. When design
+  mockups exist for the screen, trace their exact path data rather than substituting a stock icon that
+  merely looks close.
+- Reuse the shared pieces instead of growing new ones: `components/ui/Breadcrumb` (`desktopOnly` on the
+  detail pages, which have a mobile back header instead); `FormPageKey<"Recipe" | "Menu">`
+  (`types/formPage.ts`) for the copy a shared form reads; one `(private)/FormPage.module.scss` for the four
+  form pages; `input-focus-ring` / `input-focus-ring-invalid` for a text field's focus;
+  `REDUCED_MOTION_QUERY` (`constants/motion.ts`) for motion driven from script, which the global
+  reduced-motion rule cannot reach; `sumBy` (`utils/sum.ts`) for a total; `formatDuration`
+  (`utils/cookingTimeUtils.ts`) with a copy set from `constants/durationCopy.ts` for a cooking time, which
+  leaves out a zero part ("2 h", not "2 h 0 min"); `components/ui/QuantityField` for an amount typed with
+  its unit. A stylesheet shared by several routes sits in their common group folder and is imported
+  through the `app/` alias.
 
 ## Known oddities (not bugs to fix in unrelated changes)
 
@@ -582,11 +693,13 @@ writing tests. Conventions:
 
 The whole project shares one version and one changelog at the repo root. This package's version in
 [package.json](package.json) marks the last release in which the frontend changed. See the
-[root README](../README.md#versioning-and-changelog) and [root CHANGELOG.md](../CHANGELOG.md).
+[CONTRIBUTING.md](../CONTRIBUTING.md#versioning) and [root CHANGELOG.md](../CHANGELOG.md).
 
 ## Related
 
 - [Root README](../README.md) - project overview and monorepo scripts
 - [Backend README](../backend/README.md) - API server
 - [CHANGELOG.md](../CHANGELOG.md) - project changelog
-- [AGENTS.md](../AGENTS.md) - notes for AI coding agents
+- [AGENTS.md](../AGENTS.md) - rules for AI coding agents
+- [CONTRIBUTING.md](../CONTRIBUTING.md) - versioning, commits, PRs and CI gates
+- [deploy/README.md](../deploy/README.md) - production deployment

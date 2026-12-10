@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import React from "react";
+import type React from "react";
 
 import { cx } from "utils/cx";
 

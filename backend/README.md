@@ -24,7 +24,11 @@ commands below only to work on the backend alone.
 npm install
 npm run dev      # tsx watch -> http://localhost:3000 (auto-reload)
 npm start        # tsx, no auto-reload
-npm run typecheck
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint .
+npm test           # jest via ts-jest
+npm run migrate    # apply all pending migrations (up); `migrate down` rolls back one
+npm run seed       # load reference + sample data (idempotent)
 ```
 
 ## Production (Docker)
@@ -118,6 +122,14 @@ Credentials are read from the `DB_*` variables above. Each one falls back to a c
 default when unset (the exact fallbacks live in [src/config/env.ts](src/config/env.ts)). Set the `DB_*`
 keys in `.env` to match your own Postgres - no need to edit [src/db.ts](src/db.ts).
 
+Those defaults are dev-only: `assertSecureProductionDb` refuses to start in production if the password is
+still the default; `assertProductionSecrets` is the `JWT_SECRET_KEY` guard described above - without it a
+deploy missing the key would start, pass both health checks, and 500 on every sign-in. `config/env.ts` reads `.env` with Node's own
+`process.loadEnvFile` (no `dotenv`): a variable already set in the environment wins, and a missing file is
+fine, which is how production runs. [src/db.ts](src/db.ts) consumes that typed config, adding the app
+pool's own limits; the migrate and seed scripts connect through `config.db` without them, so a long
+migration is never cut off by the statement deadline.
+
 ### 3. Database - [migrations/](migrations/) + [src/scripts/seed.ts](src/scripts/seed.ts)
 
 The schema is owned by `node-pg-migrate`. The migrate/seed scripts reuse the app's own DB config
@@ -186,8 +198,20 @@ rename, edit, or reorder a migration that has already been applied anywhere - ad
 | `npm run migrate -- up --fake`  | mark migrations as applied without running them (adopt an existing DB) |
 | `npm run seed`                  | load / top up reference + sample data (idempotent)                     |
 
-All commands work from the repo root or from `backend/`. The legacy `database.sql` has been removed - the
-migrations are the single source of truth for the schema (its old content is in git history if ever needed).
+All commands work from the repo root or from `backend/`. The migrations are the single source of truth
+for the schema.
+
+#### How it is wired
+
+- Migrations are plain SQL files in [migrations/](migrations/), one file per change, using node-pg-migrate's `-- Up Migration` / `-- Down Migration` markers (the `migrate:create` script scaffolds them; `migration-file-language` is `sql`). node-pg-migrate records applied migrations in a `pgmigrations` table and skips them next run. No `pgm.*` JS DSL - keep migrations as raw SQL.
+- The runner and seed are tsx scripts in [src/scripts/](src/scripts/) (`migrate.ts`, `seed.ts`), placed under `src/` so they are typechecked and linted (they are excluded from coverage by the `collectCoverageFrom` allowlist). `migrate.ts` calls node-pg-migrate's programmatic `runner({ databaseUrl: config.db, ... })` and parses `up`/`down`/`--fake` from `argv`, refusing anything else, so a typo stops the run instead of migrating up; `seed.ts` opens its own short-lived `new Pool(config.db)` and runs the whole seed in one transaction. Both log through the pino `logger` (the global `no-console` rule applies) and set `process.exitCode = 1` on failure.
+- The backend compiles with `module`/`moduleResolution: "NodeNext"` (files stay CommonJS because there is no `"type": "module"`), so packages that declare types through an `exports` map (like node-pg-migrate) resolve natively. Do not add type shims for `exports`-map packages.
+- Seeding must stay idempotent so re-running it never duplicates or errors: ingredients upsert on `slug` (`ON CONFLICT (slug) DO UPDATE ... WHERE ... IS DISTINCT FROM`, the whole catalog as one JSON parameter through `jsonb_to_recordset` in [seedIngredientsFromCatalog.ts](src/scripts/seedIngredientsFromCatalog.ts)), so a deploy rewrites only the rows the catalog changed, and the recipe calorie totals are recomputed only where they moved; the reference tables (`unit_measurement`, `recipe_types`, `menu_category`, each unique on its name) use `INSERT ... SELECT ... WHERE NOT EXISTS`. Look the unit id up by `unit_name` (a subquery/JOIN) - never id-based `UPDATE`s.
+- The initial migration is the full current schema, not a replay of historical ALTERs. Keep the misspelled column name `quantity_person_ingradient` - it is the real column.
+
+#### The ingredient catalog
+
+753 entries in [src/scripts/catalog/catalogData.json](src/scripts/catalog/catalogData.json), keyed by `slug`. An entry holds `slug`, `category`, `nameEn`/`nameRu`/`nameUk`/`namePl`, `unit`, `allergens`, `daysToExpire`, `seasonality`, `storageCondition` and `caloriesPerUnit`. After editing it, run `npm run catalog:locales` to regenerate the frontend `catalog.json` locale files (ingredient names, categories and allergens), then `npm run seed`. Names follow the catalog rules in [the frontend README](../frontend/README.md#translations) - what a shop label says, capitalised, no stress marks - and `scripts/catalog/__tests__/catalogNames.test.ts` rejects the mechanical slips. A name you correct also goes into `translationOverrides.json`, which the dev-only rebuild (`buildCatalogData.ts`) applies over its dumps, so a rebuild cannot bring the old one back. Seeding re-runs on every deploy and keeps the DB in sync with the JSON - editing an existing entry propagates, it isn't insert-once. Commit the JSON, the regenerated locales, and nothing else.
 
 ### 4. CORS - [src/app.ts](src/app.ts)
 
@@ -253,7 +277,6 @@ backend/
     │   │                     stricter per-login limiter and a looser per-IP one), forgotPassword,
     │   │                     resetPassword, changePassword, resendVerification, confirmEmail, deleteAccount
     │   ├── requestLogger.ts  pino-http request logging: request id, short log lines, quiet health/media
-    │   ├── requestLogger.ts  pino-http request logging: request id, short log lines, quiet health/media
     │   └── errorHandler.ts   turns every error into a { error, code } response (mounted last)
     │
     ├── routes/               route factories (controller) => router, all under /api
@@ -276,12 +299,21 @@ domain, with the shared types in `composition-root.types.ts`) and consumed by [s
 `helmet`, pino request logging, CORS (with credentials), the origin guard for writes, the 100kb JSON body parser, `cookie-parser`, the
 public health check, the media route, a global rate limiter, then the domain routers in the order
 [src/routes/domainRouters.ts](src/routes/domainRouters.ts) lists them, and finally the error handler.
-Every request gets an id (the caller's `X-Request-Id` when it is a plain token, else a fresh UUID),
+Every request gets an id (the caller's `X-Request-Id` when it is a plain token of up to 64 characters, else a fresh UUID),
 answered in the same header and attached to its log lines. A request line is kept short
 ([src/middleware/requestLogger.ts](src/middleware/requestLogger.ts)): the id, method, URL, `User-Agent`,
 the client network, status and response time - no other header of the request or the response. The
-client is `req.ip` masked to /24 (IPv6 /48), as in the site access log, so no log keeps a whole
-visitor address; `X-Forwarded-For` itself is never logged.
+client is `req.ip` masked to /24 (IPv6 /48) by `maskClientAddress` (`middleware/clientAddress.ts`), as in
+the site access log, so no log keeps a whole visitor address; `X-Forwarded-For` itself is never logged
+(the rate limiter still keys on the whole `req.ip`, in memory only), and the redact list behind the
+serializers covers `Cookie`, `Authorization` and `Set-Cookie` should a header ever be let back in.
+
+[src/index.ts](src/index.ts) only wires the real composition root into `createApp`, listens, and drains the
+HTTP server plus pg pool on `SIGTERM`/`SIGINT` - and on an unhandled rejection or uncaught exception, which
+it logs as `fatal` before exiting non-zero so the container restarts. The two session middlewares come from
+one factory, `createSessionAuth(userRepository)`, built in the composition root and handed to every router
+as its last argument (`{ authenticateToken, optionalAuth }: SessionAuth`) - a router never imports them
+directly.
 
 - **routes/** - factory functions `(controller) => router`; map `METHOD /path` directly to a
   controller handler, guard with `authenticateToken` (the public routes are `/health`, `/register`,
@@ -315,8 +347,11 @@ Errors: a use case throws a domain error -> Express 5 forwards the rejected prom
 replies `{ error, code }` with `err.status || 500`. Every error body has that shape, and every one goes
 through `errorHandler` - auth middleware failures, rate-limit rejections and the JSON 404 for unknown
 routes call `next(error)` instead of writing a response themselves. A transaction lives inside a single
-repository method and goes through `withTransaction` (`transaction.ts`); a person's pantry, shopping list
-and cooking writes go through `inPersonWriteTransaction`, which locks the person row first.
+repository method and goes through `withTransaction(pool, work)` (`transaction.ts`): `work` returns
+`committed(result)` or `rolledBack(result)`, so an expected miss rolls back without a throw, and a
+connection whose `ROLLBACK` fails is dropped from the pool. A person's pantry, shopping list and cooking
+writes go through `inPersonWriteTransaction`, which locks the person row first, so one person's writes
+never interleave.
 
 ### Error codes and the message catalog
 
@@ -332,6 +367,9 @@ and cooking writes go through `inPersonWriteTransaction`, which locks the person
   `errorHandler` resolves the text at the HTTP edge - `translateError(code, locale)`, or for a validation
   error each field's reason from `i18n/locales/<locale>/validation.json`, joined as `field: text; field: text`.
   A framework 4xx answers `bad_request` or `payload_too_large` from the catalog, never the parser's message.
+  A failed `validate` throws a `ValidationError` (400) carrying the issues, so every bad input is
+  `{ error, code: "validation_error" }` with the reason per field. Schemas carry no English: a built-in check maps to its key by issue code, and a custom refine names its
+  key (and `params`) itself. The field is the API's own name, so the text never repeats it.
 - **Every piece of server copy is written in a locale, and there are exactly two sources for it.** A
   response - error text and `{ message }` bodies alike - follows the request: `requestLocale(req)`
   ([src/i18n/requestLocale.ts](src/i18n/requestLocale.ts)) picks the best match for `Accept-Language`
@@ -340,7 +378,7 @@ and cooking writes go through `inPersonWriteTransaction`, which locks the person
   showing, so a signed-in visitor's choice arrives that way. An email follows the recipient's stored
   `person.locale` instead, since it is read long after the request - registration stores the request's
   language, and `PUT /me/locale` changes it. Its link opens the page in that language too (`emailLink`
-  adds the `/<locale>` prefix the frontend serves every language but English under). The translate functions take the locale
+  adds the `/<locale>` prefix the frontend serves every language but English under), and the email's HTML carries its `lang`. The translate functions take the locale
   as a required argument, so a call site cannot quietly default to English. Adding a locale is one
   `LOCALES` entry, a new `i18n/locales/<locale>/` folder and one entry in `CATALOGS`
   ([src/i18n/translate.ts](src/i18n/translate.ts)); `satisfies Record<Locale, Catalog>` rejects a locale
@@ -351,22 +389,26 @@ and cooking writes go through `inPersonWriteTransaction`, which locks the person
 - **Log levels follow the status**: a 4xx is one compact `warn` line (`status`, `code`, text - no stack, so bots
   probing unknown routes can't crowd the rotated logs), a 5xx is logged in full at `error`.
 - Success messages (`{ message }`) come from `translateMessage(key)`, email copy from `getEmailCopy()`.
-- Tests assert domain errors by code: `expect(err).toBeAppError(Class, ERROR_CODES.X, status, detail?)`,
-  and integration tests compare bodies with `errorBody(ERROR_CODES.X)` from `src/test/helpers/errorBody.ts`.
+- Tests assert errors by code - see [Tests](#tests).
 
-To add a feature: add SQL to a `Pg*Repository` (and its interface), add a use case, call it from a
+To add a feature: add SQL to a `Pg*Repository` (and its interface), add a zod schema in
+`application/validation/`, add a use case (which calls `validate(...)` then orchestrates), call it from a
 controller handler, and wire the new pieces in [src/composition-root.ts](src/composition-root.ts).
 
 ## Tests
 
-Run `npm test` or `npm run test:coverage` from this folder. Unit tests are co-located in `__tests__/`:
-use cases/entities use fake repositories, and middleware tests call `req`/`res`/`next` directly. HTTP
-integration tests live in [src/test/integration/](src/test/integration/) and use supertest with
-`buildTestApp`. Pg repositories are covered by a separate real-Postgres suite in
-[src/test/db-integration/](src/test/db-integration/), run with `npm run test:db` - it has its own
-`jest.db.config.js` and a `globalSetup`/`globalTeardown` pair that starts one shared Testcontainers
-Postgres and applies the migrations. It needs Docker, so it is kept out of `npm test` and the pre-commit
-hook and runs as its own CI job instead. Do not add mock-pool SQL-string tests as a substitute for it.
+Run `npm test` or `npm run test:coverage` (80% gate) from this folder. Match these conventions when adding
+tests:
+
+- A test pins behaviour: a business rule, a security guarantee, an HTTP or database contract. Never add one to raise coverage - the 80% gate is a floor, not a target.
+- Business-logic unit tests stay no DB, no Express. Use cases and domain entities are tested with fake repositories/ports built from `jest.fn()`; mock only what is necessary.
+- Middleware unit tests call the middleware directly with mocked `req`/`res`/`next`.
+- Supertest integration tests in [src/test/integration/](src/test/integration/) use `buildTestApp` with fake repositories/ports. They exercise real routes, auth middleware, controllers, use cases, and `errorHandler` without a database.
+- Pg-repository tests run against a real Postgres via Testcontainers, in a separate suite: [src/test/db-integration/](src/test/db-integration/), run with `npm run test:db` (its own `jest.db.config.js`, a `globalSetup`/`globalTeardown` pair that starts one shared container and applies migrations, and a `testPool.ts` helper each test file's worker process reads the connection info from). Not part of `npm test`/the pre-commit hook (needs Docker, slower) - it has its own CI job instead. Do not add mock-pool SQL-string tests as a substitute for this suite.
+- Unit tests are co-located in `__tests__/` next to the unit, named `<Unit>.test.ts`.
+- Test names start with "should": `it("should ...")`.
+- Assert domain errors by code with the custom matcher `expect(err).toBeAppError(Class, ERROR_CODES.X, status, detail?)` ([src/test/jest.setup.ts](src/test/jest.setup.ts)), and compare HTTP error bodies with `errorBody(ERROR_CODES.X)` ([src/test/helpers/errorBody.ts](src/test/helpers/errorBody.ts)); capture thrown errors with `catchError` / `catchSyncError` ([src/test/helpers/assertions.ts](src/test/helpers/assertions.ts)).
+- Tests set a long `JWT_SECRET_KEY` in [src/test/jest.setup.ts](src/test/jest.setup.ts).
 
 ## Auth flow
 
@@ -386,7 +428,8 @@ reads it. Cookie name and options live in [src/config/cookie.ts](src/config/cook
    Changing or resetting the password raises `session_version`, so every other session ends at once;
    `/change-password` re-issues the cookie for the session that made the change. `POST /sign-out-everywhere`
    raises `session_version` alone - every other session ends, the password stays - and re-issues the cookie
-   the same way.
+   the same way. The check costs one primary-key read per authenticated request; a deleted account (`null`
+   version) fails it too.
 4. `GET /api/me` (protected) returns `{ id, ..., email, email_verified_at }` so the client can check its
    session and email-verification state. `POST /api/logout` (public) clears the cookie and returns
    `{ message: "Logged out" }`.
@@ -440,6 +483,19 @@ the fingerprint against the _current_ hash before accepting the token, so the li
 moment it is used once (or the password changes any other way) instead of staying replayable for its
 whole TTL. Email-verification tokens don't need this - replaying one just re-marks the same already-owned
 email as verified, which is harmless.
+
+**Token separation is enforced in both directions, and both halves are load-bearing.** Purpose tokens are
+signed with the same `JWT_SECRET_KEY` as sessions, so each side must identify itself positively:
+`verifyPurposeToken` requires `purpose` to match, and `jwtMiddleware.isSessionPayload` requires
+`typ === SESSION_TOKEN_TYPE` ([src/config/security.ts](src/config/security.ts)). Do NOT relax the
+middleware to "any well-formed `{ id }`" - that would let an emailed reset/verify link be pasted in as an
+`authToken` cookie and act as a full session for its whole TTL (24h for verify-email, which carries no
+hash binding). Pinned by tests in `middleware/__tests__/jwtMiddleware.test.ts`.
+
+Anti-enumeration also covers response _time_: `LoginUser` runs `passwordHasher.compare` against
+`LOGIN_TIMING_DECOY_HASH` when the account doesn't exist, so an unknown login costs the same ~60ms of
+bcrypt as a wrong password - returning early there would leak which logins are real regardless of the
+identical error body.
 
 ### Password reset
 
@@ -744,35 +800,66 @@ Full schema in the initial migration [migrations/1781185648364_initial-schema.sq
   login or email).
 - `ingredients.id_unit_measurement` -> `unit_measurement`
 - `ingredients` carries metadata: `allergens`, `days_to_expire`, `seasonality`, `storage_condition`
-- `menu` (per-user, with `category_id` -> `menu_category`) to `recipes` through `menu_recipe`
+- `menu` (per-user, `person_id` `ON DELETE CASCADE`, `category_id` -> `menu_category` `RESTRICT`) to
+  `recipes` through `menu_recipe` (unique on `(menu_id, recipe_id)`, both keys `ON DELETE CASCADE`): a
+  recipe deleted by its author simply leaves the menus that held it, and deleting a recipe, menu or
+  account is one `DELETE` the cascades finish.
+- `recipes.language` / `menu.language` (`en`/`pl`/`ru`/`uk`, `NOT NULL DEFAULT 'en'`) - the language the
+  author wrote the record in, required by the create/update schemas. Search and detail rows return it, and
+  `languages=` filters on it through one shared clause (`contentLanguageFilterClause`) in both registries.
+  The migration that added it backfilled existing rows from their text: letters only Ukrainian has, then
+  any Cyrillic, then Polish diacritics, else English.
+- The text columns people sort by (`recipes.title`, `menu.menu_title`, `ingredients.name`,
+  `person_tags.name`, `shopping_list_items.name`) use the ICU root collation `"und-x-icu"`: the alpine
+  image's libc locale sorts by byte value, putting "Zupa" before "apple" and Cyrillic out of order.
+- Per-requester columns: search and detail queries add `isOwner`, `isFavourite` (`isFavouriteColumn`),
+  `containsAvoided`, `tags` and `myRating` next to the record, `null` for an anonymous requester (`myRating`
+  is also `null` for a viewer who hasn't voted). The `favourites=true` filter is one shared clause
+  (`favouritesFilterClause`) in both registries. Without an explicit `sort_order` a signed-in list ranks
+  favourites first and avoided recipes last; `hide_avoided`/`exclude_allergens` are clauses in
+  `dietFilterClauses.ts`. `top_rated` is a shared clause and `sort_order=rating` ranks by a Bayesian
+  average (`RATING_SORT_PRIOR`, `ratingColumns.ts`).
 
 The "ingredients you are missing for a menu" query joins `menu_recipe` -> `recipe_ingredients` ->
 `ingredients` and subtracts the user's `person_ingredients`.
 
 ## Conventions
 
-- Source uses TypeScript `import` / `export`; runtime semantics stay CommonJS through `tsx`.
+- Source uses TypeScript `import` / `export`; runtime semantics stay CommonJS through `tsx`. Do not add
+  `require`/`module.exports` in source files; root tooling configs such as ESLint and Jest stay CommonJS `.js`.
 - Controllers, use cases, and repositories are classes wired via the composition root (constructor DI).
+  A controller's handlers are arrow-function properties, so `this` is bound.
   Repositories implement an interface from `src/domain/repositories/` and hold all SQL - match the
   pattern.
 - Cross-folder backend imports use bare path aliases from [tsconfig.json](tsconfig.json) `paths` (no
   `baseUrl` - it's deprecated in TypeScript 6): `constants/*`, `domain/*`, `application/*`,
   `infrastructure/*`, `controller/*`, `routes/*`, `middleware/*`, `config/*`, `i18n/*`, `test/*`, plus
   the singleton aliases `app` and `composition-root`. Keep same-folder imports relative with `./`; never
-  use `../` across folders.
+  use `../` across folders. `tsx` resolves `paths` at runtime, tsup/esbuild at build time, and Jest maps
+  them through an explicit `moduleNameMapper` in [jest.config.js](jest.config.js).
 - Comments are plain `//` with a single space and a lowercase first letter (acronyms keep their case, e.g. `// JWT login`). The old `//?` / `//!` prefixes were removed.
 - Raw SQL with `$1`, `$2`, ... parameters via `db.query(text, values)` - never string-concatenate
   user input.
+- In a controller, every injected use case is a field named `<operation>UseCase` (e.g. `this.createRecipeUseCase`), called from the matching arrow-function handler. Uniform naming, and it never clashes with a handler name.
+- Add a `domain/entities/` class only when it enforces an invariant. The write use case builds it through a named factory (`Recipe.forCreation(...)` / `Recipe.forUpdate(...)`) that throws a `ValidationError`, then passes the entity to the repository. Do NOT create empty data-holder entities, and do NOT route reads through entities (queries return repository rows as-is, so response shapes stay identical). A menu's category is checked outside the entity - its zod schema requires one and `assertMenuCategoryExists` (`assertReferenceExists.ts`) confirms it exists.
+- The use case calls `validate(schema, input)` from [src/application/validation/validate.ts](src/application/validation/validate.ts) at the top of `execute()` before building any entity. Schemas cover request shape only - the entity factory keeps the domain invariant (e.g. non-empty ingredients), so each rule lives in exactly one layer and zod does NOT duplicate it. Shared limits that come from the database itself (int4 ids, column widths, the 72-byte bcrypt password) live in `constants/fieldLimits.ts`.
+- One route path = exactly one handler. Don't register a second router on a path another router already owns - the later one is unreachable dead code (mount order is in [src/routes/domainRouters.ts](src/routes/domainRouters.ts)).
+- Every recipe and menu list is paginated (`limit`/`offset`, `limit` at most `PAGINATION.MAX_LIMIT`, 100): no endpoint returns every recipe or menu, so a client that has to search them pages through `/recipes-by-filters`. Aggregates are computed in SQL - `/recipes-stats` and `/menus-stats` are a single query each (CTEs plus `json_agg`) - never by shipping the rows to the client to count.
+- A client-supplied foreign key must be checked in the use case, not left to Postgres. zod validates shape only, so an id that is well-formed but nonexistent reaches the `INSERT`, and the FK violation surfaces as a bare 500 (it carries no `status`). Every write that accepts ingredient ids calls `assertIngredientsExist` ([src/application/validation/assertIngredientsExist.ts](src/application/validation/assertIngredientsExist.ts)) first, turning it into a 400; recipe writes check `type_id` and menu writes `categoryId` the same way (`assertReferenceExists.ts`).
+- Repository interfaces return real row types (`recipe.types.ts`, `menu.types.ts`, the pantry types in `PantryRepository.ts`), never `unknown`, and take ids as `number` - the use case has already validated them.
+- Type placement follows the layer: inline types for one file, a co-located `<area>.types.ts` for shared DTO/filter shapes inside a folder, and exported entity/repository types from their own modules. `src/types/` is only for ambient `.d.ts` declarations - not a general type bucket.
 
 ## Versioning
 
 The whole project shares one version and one changelog at the repo root. This package's version in
 [package.json](package.json) marks the last release in which the backend changed. See the
-[root README](../README.md#versioning-and-changelog) and [root CHANGELOG.md](../CHANGELOG.md).
+[CONTRIBUTING.md](../CONTRIBUTING.md#versioning) and [root CHANGELOG.md](../CHANGELOG.md).
 
 ## Related
 
 - [Root README](../README.md) - project overview and monorepo scripts
 - [Frontend README](../frontend/README.md) - React client
 - [CHANGELOG.md](../CHANGELOG.md) - project changelog
-- [AGENTS.md](../AGENTS.md) - notes for AI coding agents
+- [AGENTS.md](../AGENTS.md) - rules for AI coding agents
+- [CONTRIBUTING.md](../CONTRIBUTING.md) - versioning, commits, PRs and CI gates
+- [deploy/README.md](../deploy/README.md) - production deployment

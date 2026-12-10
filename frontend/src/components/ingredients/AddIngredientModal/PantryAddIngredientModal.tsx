@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { useAppDispatch } from "redux/hooks";
 import { closeModal } from "redux/slices/uiSlice";

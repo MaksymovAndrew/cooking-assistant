@@ -1,7 +1,8 @@
 "use client";
 
+import type React from "react";
 import type { ReactNode } from "react";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { ROUTES } from "constants/routes";
 

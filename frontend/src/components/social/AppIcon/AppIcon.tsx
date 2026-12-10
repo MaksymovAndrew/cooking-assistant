@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { DonburiMarkDetailed } from "components/icons";
 import { SOCIAL_COLORS } from "components/social/SocialCard/SocialCard.styles";

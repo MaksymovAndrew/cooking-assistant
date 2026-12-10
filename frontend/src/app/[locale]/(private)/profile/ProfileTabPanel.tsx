@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import type { useProfilePage } from "hooks/useProfilePage";
 import { PROFILE_TAB } from "hooks/useProfilePage";

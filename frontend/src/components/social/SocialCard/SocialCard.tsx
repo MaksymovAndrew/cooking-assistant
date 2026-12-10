@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { DonburiMarkDetailed, DonburiMarkStandard } from "components/icons";
 

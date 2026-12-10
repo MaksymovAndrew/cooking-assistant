@@ -1,5 +1,6 @@
+import type React from "react";
 import type { ReactNode } from "react";
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { MOBILE_MEDIA_QUERY } from "constants/breakpoints";
 

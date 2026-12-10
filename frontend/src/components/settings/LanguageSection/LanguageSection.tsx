@@ -1,5 +1,5 @@
 import { Globe } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { SettingsRow } from "components/settings/SettingsRow";

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { ProgressRing } from "components/ui/ProgressRing";

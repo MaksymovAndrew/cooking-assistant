@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { FAVOURITE_TARGET } from "constants/favourites";
 import type { MenuDetailRecipe } from "types/menu";

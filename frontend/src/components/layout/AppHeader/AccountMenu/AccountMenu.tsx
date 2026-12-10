@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import React, { useRef, useState } from "react";
+import type React from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useIsHydrated } from "hooks/useIsHydrated";

@@ -1,5 +1,5 @@
+import type React from "react";
 import type { Ref } from "react";
-import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { EditMark, TrashMark } from "components/icons";

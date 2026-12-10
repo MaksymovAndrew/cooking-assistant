@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import React from "react";
+import type React from "react";
 
 import styles from "./ShoppingListNotice.module.scss";
 

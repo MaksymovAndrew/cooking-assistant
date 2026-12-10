@@ -1,5 +1,5 @@
 import { Languages, SunMoon } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitcher } from "components/ui/LanguageSwitcher";

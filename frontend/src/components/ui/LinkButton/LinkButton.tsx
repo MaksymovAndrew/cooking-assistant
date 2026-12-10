@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import type { ButtonSize, ButtonVariant } from "components/ui/Button";
 import buttonStyles from "components/ui/Button/Button.module.scss";

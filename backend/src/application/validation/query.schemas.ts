@@ -19,7 +19,7 @@ const ID_LIST_PATTERN = /^\d+(,\d+)*$/;
 export const booleanQuerySchema = z
     .string()
     .refine((value) => value === "true" || value === "false", {
-        message: VALIDATION_MESSAGES.BOOLEAN_TEXT,
+        error: VALIDATION_MESSAGES.BOOLEAN_TEXT,
     })
     .transform((value) => value === "true")
     .optional();
@@ -31,7 +31,7 @@ export const idListStringSchema = z
         (value) =>
             ID_LIST_PATTERN.test(value) &&
             value.split(",").every((id) => Number(id) <= FIELD_LIMITS.INT4_MAX),
-        { message: VALIDATION_MESSAGES.ID_LIST },
+        { error: VALIDATION_MESSAGES.ID_LIST },
     );
 
 export function commaListSchema<const T extends readonly [string, ...string[]]>(

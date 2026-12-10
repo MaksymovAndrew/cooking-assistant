@@ -91,7 +91,7 @@ describe("validate", () => {
     it("should use the schema's own message key with its parameters", () => {
         const schema = z.object({
             ids: z.string().refine(() => false, {
-                message: VALIDATION_MESSAGES.MAX_ITEMS,
+                error: VALIDATION_MESSAGES.MAX_ITEMS,
                 params: { max: 20 },
             }),
         });
@@ -105,7 +105,7 @@ describe("validate", () => {
         const schema = z
             .object({ a: z.number().optional() })
             .refine(() => false, {
-                message: VALIDATION_MESSAGES.AT_LEAST_ONE_FIELD,
+                error: VALIDATION_MESSAGES.AT_LEAST_ONE_FIELD,
             });
 
         expect(detailOf(schema, {})).toBe(

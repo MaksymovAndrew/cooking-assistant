@@ -1,4 +1,5 @@
-import React, { type RefObject, useMemo } from "react";
+import type React from "react";
+import { type RefObject, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Ingredient } from "types/ingredient";

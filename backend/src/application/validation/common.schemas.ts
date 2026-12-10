@@ -30,7 +30,7 @@ export const idSchema = z.preprocess(toNumber, positiveIntegerSchema());
 
 export function nonEmptyStringSchema() {
     return z.string().refine((value) => value.trim().length > 0, {
-        message: VALIDATION_MESSAGES.NOT_EMPTY,
+        error: VALIDATION_MESSAGES.NOT_EMPTY,
     });
 }
 
@@ -47,6 +47,6 @@ export function hasUniqueItems<T>(
     return new Set(items.map(getKey)).size === items.length;
 }
 
-export const UNIQUE_ITEMS = { message: VALIDATION_MESSAGES.UNIQUE };
+export const UNIQUE_ITEMS = { error: VALIDATION_MESSAGES.UNIQUE };
 
 export const contentLanguageSchema = z.enum(LOCALES);

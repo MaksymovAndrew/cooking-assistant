@@ -28,7 +28,7 @@ export const recipeFiltersSchema = z.object({
         .refine(
             (value) => value.split(",").length <= MAX_INGREDIENT_FILTER_IDS,
             {
-                message: VALIDATION_MESSAGES.MAX_ITEMS,
+                error: VALIDATION_MESSAGES.MAX_ITEMS,
                 params: { max: MAX_INGREDIENT_FILTER_IDS },
             },
         )

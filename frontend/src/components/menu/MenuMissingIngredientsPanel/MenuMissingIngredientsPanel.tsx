@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 
 import { useAppSelector } from "redux/hooks";
 import { selectViewerCapabilities } from "redux/selectors/viewerSelectors";

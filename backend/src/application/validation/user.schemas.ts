@@ -37,14 +37,14 @@ export function passwordSchema() {
     return z
         .string()
         .refine(meetsPasswordRequirements, {
-            message: VALIDATION_MESSAGES.PASSWORD_RULES,
+            error: VALIDATION_MESSAGES.PASSWORD_RULES,
             params: { min: PASSWORD_MIN_LENGTH },
         })
         .refine(
             (value) =>
                 Buffer.byteLength(value, "utf8") <= FIELD_LIMITS.PASSWORD_BYTES,
             {
-                message: VALIDATION_MESSAGES.PASSWORD_TOO_LONG,
+                error: VALIDATION_MESSAGES.PASSWORD_TOO_LONG,
                 params: { max: FIELD_LIMITS.PASSWORD_BYTES },
             },
         );
@@ -55,7 +55,7 @@ export const registerUserSchema = z.object({
     surname: personTextSchema,
     // sign-in reads an identifier with @ as an email, so a login like that could never be used
     login: personTextSchema.refine((value) => !value.includes("@"), {
-        message: VALIDATION_MESSAGES.LOGIN_WITHOUT_AT,
+        error: VALIDATION_MESSAGES.LOGIN_WITHOUT_AT,
     }),
     email: emailSchema(),
     password: passwordSchema(),

@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import React, { useRef } from "react";
+import type React from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { BOTTOM_NAV_ITEMS, GUEST_BOTTOM_NAV_ITEMS } from "constants/navigation";

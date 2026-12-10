@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
+import type React from "react";
 import type { Ref } from "react";
-import React from "react";
 
 import styles from "./FilterPanel.module.scss";
 

@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { AlertTriangle, Check, Clock } from "lucide-react";
-import React from "react";
+import type React from "react";
 
 import type { ExpiryStatus } from "types/expiry";
 

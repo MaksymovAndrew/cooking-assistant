@@ -34,7 +34,7 @@ export const updateShoppingListItemSchema = z
             Object.values(changes).some(
                 (value) => typeof value !== "undefined",
             ),
-        { message: VALIDATION_MESSAGES.AT_LEAST_ONE_FIELD },
+        { error: VALIDATION_MESSAGES.AT_LEAST_ONE_FIELD },
     );
 
 export const reorderShoppingListSchema = z.object({

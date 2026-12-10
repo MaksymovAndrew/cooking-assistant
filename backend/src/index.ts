@@ -10,7 +10,7 @@ const SHUTDOWN_FORCE_EXIT_MS = 10000;
 const app = createApp(controllers);
 
 const server = app.listen(config.port, () => {
-    logger.info(`server listening on ${config.port}`);
+    logger.info({ address: server.address() }, "server listening");
 });
 
 async function drainPool(exitCode: number): Promise<void> {

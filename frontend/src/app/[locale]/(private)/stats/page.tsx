@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartPie } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 
 import { ROUTES } from "constants/routes";

@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import React from "react";
+import type React from "react";
 
 import { useFormFieldAria } from "components/ui/FormField";
 

@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import React from "react";
+import type React from "react";
 
 import { Link } from "components/ui/Link";
 

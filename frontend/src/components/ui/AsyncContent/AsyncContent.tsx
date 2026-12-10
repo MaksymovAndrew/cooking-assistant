@@ -1,5 +1,5 @@
+import type React from "react";
 import type { ReactNode } from "react";
-import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { ContentSkeleton } from "components/ui/ContentSkeleton";

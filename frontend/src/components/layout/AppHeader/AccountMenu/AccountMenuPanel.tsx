@@ -1,5 +1,6 @@
 import { Lock, LogOut, User } from "lucide-react";
-import React, { useRef } from "react";
+import type React from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ROUTES } from "constants/routes";

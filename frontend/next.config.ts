@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
     htmlLimitedBots: /.*/,
     // the repository documents its own conventions; a generated copy would compete with them
     agentRules: false,
+    // dependency updates go through the release process, not through prompts Next writes into AGENTS.md
+    experimental: { agentUpgrade: false },
     // without it the lockfiles upstream make Next guess the root and trace the wrong tree
     turbopack: { root: rootDir },
     outputFileTracingRoot: rootDir,

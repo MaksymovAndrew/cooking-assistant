@@ -9,7 +9,7 @@ export default defineConfig({
         "scripts/deploy-db": "src/scripts/deploy-db.ts",
     },
     format: ["cjs"],
-    target: "node24",
+    target: "node26",
     platform: "node",
     bundle: true,
     sourcemap: true,

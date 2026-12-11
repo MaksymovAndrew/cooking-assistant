@@ -2,6 +2,11 @@
     "title": "Co nowego",
     "newCount": "Nowe: {{total}}",
     "items": {
+        "smootherDialogs": {
+            "date": "2026-12-11",
+            "title": "Okna, które wiedzą, kiedy zniknąć",
+            "description": "Cofnięcie się w przeglądarce zamyka teraz otwarte okno, zamiast zostawiać je nad następną stroną, a błędne hasło przy usuwaniu konta daje jeden jasny komunikat zamiast dwóch. Pod spodem aplikacja przeszła na nowsze fundamenty."
+        },
         "tidierLayout": {
             "date": "2026-10-05",
             "title": "Schludniejsze strony w każdym języku",

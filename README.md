@@ -28,7 +28,7 @@ In English, Polish, Russian and Ukrainian.
 
 ## Run it locally
 
-You need Node 24+, PostgreSQL 14+ (CI and production run 18), and a Postgres client (pgAdmin / DBeaver / psql).
+You need Node 26+, PostgreSQL 14+ (CI and production run 18), and a Postgres client (pgAdmin / DBeaver / psql).
 
 ```bash
 # 1. Clone

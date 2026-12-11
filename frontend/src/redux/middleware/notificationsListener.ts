@@ -39,6 +39,7 @@ export const isSelfHandledRejection = isAnyOf(
     accountSecurityApi.endpoints.changePassword.matchRejected,
     accountSecurityApi.endpoints.signOutEverywhere.matchRejected,
     authApi.endpoints.updateProfile.matchRejected,
+    authApi.endpoints.deleteAccount.matchRejected,
     accountSecurityApi.endpoints.confirmEmail.matchRejected,
     caloriesApi.endpoints.updateCalorieGoal.matchRejected,
 );

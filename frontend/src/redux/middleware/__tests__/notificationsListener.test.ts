@@ -69,7 +69,7 @@ describe("notificationsListener", () => {
         });
     });
 
-    it("should add an error notification when a deleteAccount request fails", async () => {
+    it("should not add a notification when a deleteAccount request fails", async () => {
         mockedDelete.mockRejectedValue({
             isAxiosError: true,
             response: {
@@ -84,13 +84,7 @@ describe("notificationsListener", () => {
             authApi.endpoints.deleteAccount.initiate({ password: "wrong" }),
         );
 
-        const { items } = store.getState().notifications;
-
-        expect(items).toHaveLength(1);
-        expect(items[0]).toMatchObject({
-            type: "error",
-            message: CURRENT_PASSWORD_INCORRECT_ERROR,
-        });
+        expect(store.getState().notifications.items).toEqual([]);
     });
 
     it("should not add a notification when a login request fails", async () => {

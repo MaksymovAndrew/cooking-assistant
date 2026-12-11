@@ -2,6 +2,11 @@
     "title": "What's new",
     "newCount": "{{total}} new",
     "items": {
+        "smootherDialogs": {
+            "date": "2026-12-11",
+            "title": "Dialogs that know when to go",
+            "description": "Going back in your browser now closes an open dialog instead of leaving it over the next page, and a wrong password when deleting your account shows one clear message instead of two. Behind the scenes the app moved to newer foundations."
+        },
         "tidierLayout": {
             "date": "2026-10-05",
             "title": "Tidier pages in every language",

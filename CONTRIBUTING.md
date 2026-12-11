@@ -109,7 +109,7 @@ This is a narrower, unconditional trigger than the ops-only escape hatch above -
 
 ## Dependencies and toolchain
 
-- **The Node runtime is one version everywhere**: `.nvmrc` (read by CI through `.github/actions/setup`), both Dockerfiles (`node:24-alpine`) and the three `engines` fields. `@types/node` follows that major, not the newest Node - Dependabot ignores its majors, so bump it together with the runtime.
+- **The Node runtime is one version everywhere**: `.nvmrc` (read by CI through `.github/actions/setup`), both Dockerfiles (`node:26-alpine`) and the three `engines` fields. `@types/node` follows that major, not the newest Node - Dependabot ignores its majors, so bump it together with the runtime.
 - **Some majors are held back on purpose** - the `ignore` block in [.github/dependabot.yml](.github/dependabot.yml) lists them. A held major moves only when every package it touches supports it, and all three `package.json` files move together in one maintenance release: splitting the monorepo across two linter or compiler majors is worse than waiting. Re-check the upstream blockers before assuming one is still stuck.
 - All three `package.json` files pin `brace-expansion` per major line (`brace-expansion@1`/`@2`/`@3`) to the backported releases that fix GHSA-mh99-v99m-4gvg. Do NOT "fix" this with a blanket `"brace-expansion": "^5"` override - 5.x switched to a named export and old `minimatch@3` does `require("brace-expansion")` expecting the function itself, which crashes ESLint with `expand is not a function`.
 - Commit lockfiles and tool configs. `package-lock.json` (root/backend/frontend) and `eslint.config.js` are tracked - committing them keeps installs reproducible and lets CI run `npm ci`.

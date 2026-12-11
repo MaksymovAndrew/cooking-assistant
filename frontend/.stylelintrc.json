@@ -23,7 +23,6 @@
             3,
             { "ignore": ["blockless-at-rules", "pseudo-classes"] }
         ],
-        "declaration-block-single-line-max-declarations": 1,
         "font-weight-notation": "numeric"
     },
     "overrides": [

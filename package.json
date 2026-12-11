@@ -1,6 +1,6 @@
 {
     "name": "cooking-assistant",
-    "version": "5.4.0",
+    "version": "5.5.0",
     "private": true,
     "license": "AGPL-3.0-or-later",
     "contributors": [
@@ -8,7 +8,7 @@
         "Milana Pershyna"
     ],
     "engines": {
-        "node": ">=24"
+        "node": ">=26"
     },
     "scripts": {
         "prepare": "husky && node scripts/setup-skip-alias.mjs",
@@ -47,16 +47,16 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
-        "@playwright/test": "^1.65.1",
-        "@types/node": "^24.19.4",
-        "concurrently": "^10.0.7",
+        "@playwright/test": "^1.66.0",
+        "@types/node": "^26.6.12",
+        "concurrently": "^10.1.0",
         "eslint": "^9.39.5",
-        "eslint-config-prettier": "^10.1.9",
+        "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-playwright": "^2.12.2",
         "husky": "^9.1.7",
-        "lint-staged": "^17.6.3",
-        "prettier": "^3.10.1",
+        "lint-staged": "^17.7.0",
+        "prettier": "^3.10.2",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.74.0"
+        "typescript-eslint": "^8.75.0"
     }
 }

@@ -1,9 +1,9 @@
 {
     "name": "cooking-assistant-backend",
     "private": true,
-    "version": "5.4.0",
+    "version": "5.5.0",
     "engines": {
-        "node": ">=24"
+        "node": ">=26"
     },
     "scripts": {
         "start": "tsx src/index.ts",
@@ -42,8 +42,8 @@
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
         "express": "^5.3.0",
-        "express-rate-limit": "^8.7.5",
-        "helmet": "^8.3.0",
+        "express-rate-limit": "^8.7.6",
+        "helmet": "^9.0.0",
         "jsonwebtoken": "^9.0.2",
         "node-pg-migrate": "^9.0.0",
         "pg": "^8.23.1",
@@ -61,16 +61,16 @@
         "@types/express": "^5.0.0",
         "@types/jest": "^30.0.0",
         "@types/jsonwebtoken": "^9.0.10",
-        "@types/node": "^24.19.4",
+        "@types/node": "^26.6.12",
         "@types/pg": "^8.23.1",
         "@types/supertest": "^7.2.1",
         "eslint": "^9.39.5",
-        "eslint-config-prettier": "^10.1.9",
-        "eslint-import-resolver-typescript": "^4.4.5",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-import-resolver-typescript": "^4.4.6",
         "eslint-plugin-boundaries": "^7.4.5",
         "eslint-plugin-de-morgan": "^2.3.0",
         "eslint-plugin-import": "^2.32.0",
-        "eslint-plugin-jest": "^29.17.2",
+        "eslint-plugin-jest": "^29.17.5",
         "eslint-plugin-promise": "^7.3.0",
         "eslint-plugin-simple-import-sort": "^14.0.0",
         "eslint-plugin-sonarjs": "^4.2.3",
@@ -81,6 +81,6 @@
         "tsup": "^9.0.0",
         "tsx": "^4.23.13",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.74.0"
+        "typescript-eslint": "^8.75.0"
     }
 }

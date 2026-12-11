@@ -476,6 +476,10 @@ Rules that follow from this:
   second request. Same idea as notistack's `preventDuplicate`.
 - **A modal closes itself** by dispatching `closeModal(modalId)`; the next queued modal is promoted
   automatically.
+- **A modal belongs to the page it was opened on.** When the path changes (browser Back included),
+  [hooks/useCloseModalsOnNavigation.ts](src/hooks/useCloseModalsOnNavigation.ts) closes what was
+  queued before the change; a modal the new page opens as it arrives stays, and so does the offline
+  notice, which is about the connection, not the page.
 - **State-driven modals get a hook that owns the lifecycle**, not local component state - see
   [hooks/useOfflineNotice.ts](src/hooks/useOfflineNotice.ts), which enqueues on connectivity loss and
   withdraws on reconnect.

@@ -20,6 +20,25 @@ changelogs and the tags and now track everything here against one shared version
 
 ## Unreleased
 
+## 5.5 - 2026-12-11
+
+### Backend
+
+- Changed: helmet 9, the library that sets the API's security headers. Its defaults are unchanged, so every response carries the same headers as before, including the cross-site policy that lets the site show photos from the API.
+
+### Frontend
+
+- Fixed: going back (or forward) in the browser now closes an open dialog instead of leaving it on top of the next page. A dialog the new page opens as it arrives stays, and so does the offline notice.
+- Fixed: a wrong password in the delete-account dialog shows one message inside the dialog instead of a second, global error toast.
+- Changed: i18next 27 and react-i18next 18, the translation libraries. The app already set the options whose defaults changed, so every language renders as before.
+
+### Project
+
+- Changed: the app runs on Node.js 26, the current long-term support release, in production, CI and local development; Node 24 is no longer supported.
+- Changed: stylelint 18 and its SCSS config. The removed one-declaration-per-line rule is dropped from the config, since Prettier already formats it that way. `@testing-library/jest-dom` 8.
+- Changed: the minor and patch updates released since 5.4 (Next.js 16.5.1, axios 1.22, express-rate-limit 8.7.6, lucide-react 1.90, sass 1.109, Playwright 1.66, typescript-eslint 8.75, Prettier 3.10.2 and the lint and test tooling around them), and the CI's Node setup action 7.2. Next.js 16.5 started writing upgrade prompts for coding agents into a generated `frontend/AGENTS.md`; that is switched off, as its generated agent rules already were.
+- Security: the test runner's browser emulation now uses ws 8.23, which closes a memory-exhaustion issue in its WebSocket client. It only ever ran in tests, never in the app.
+
 ## 5.4 - 2026-12-10
 
 ### Backend

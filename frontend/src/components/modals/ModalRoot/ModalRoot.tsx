@@ -5,6 +5,8 @@ import { selectActiveModal } from "redux/selectors/uiSelectors";
 import type { ActiveModal } from "redux/slices/uiSlice";
 import { closeModal, MODAL_TYPE } from "redux/slices/uiSlice";
 
+import { useCloseModalsOnNavigation } from "hooks/useCloseModalsOnNavigation";
+
 import {
     DeleteMenuModal,
     DeleteRecipeModal,
@@ -72,6 +74,8 @@ const renderRecordModal = (
 export const ModalRoot = () => {
     const modal = useAppSelector(selectActiveModal);
     const dispatch = useAppDispatch();
+
+    useCloseModalsOnNavigation();
 
     const handleClose = () => {
         if (modal) {

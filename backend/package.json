@@ -54,7 +54,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
-        "@testcontainers/postgresql": "^12.2.2",
+        "@testcontainers/postgresql": "^12.2.3",
         "@types/compression": "^1.8.1",
         "@types/cookie-parser": "^1.4.10",
         "@types/cors": "^2.8.19",
@@ -79,8 +79,8 @@
         "testcontainers": "^12.2.0",
         "ts-jest": "^29.4.15",
         "tsup": "^9.0.0",
-        "tsx": "^4.23.13",
+        "tsx": "^4.23.16",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.75.0"
+        "typescript-eslint": "^8.76.0"
     }
 }

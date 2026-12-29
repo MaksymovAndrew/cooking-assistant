@@ -116,7 +116,7 @@ fails. The deployed stack and how it is run are described in [deploy/README.md](
 - Backend: Node.js, TypeScript, Express 5, `pg`, `node-pg-migrate`, `jsonwebtoken`, `bcryptjs`, `cookie-parser`, `zod`, `helmet`, `pino`, `tsx` (dev) / `tsup` + `node` (prod)
 - Database: PostgreSQL 18, running as a container next to the app
 - Infra: Docker multi-stage builds (arm64), GHCR, GitHub Actions, Docker Compose on a self-hosted ARM server, Caddy with automatic HTTPS
-- Tests: Jest on both sides (backend ts-jest + Supertest, frontend @swc/jest + React Testing Library + jsdom, 80% coverage gate each) plus a Playwright e2e suite and a Testcontainers real-Postgres repository suite
+- Tests: Jest on both sides (backend ts-jest + Supertest, frontend next/jest + React Testing Library + jsdom, 80% coverage gate each) plus a Playwright e2e suite and a Testcontainers real-Postgres repository suite
 
 Docker must be running locally for the Testcontainers suite; GitHub-hosted CI runners already have it.
 

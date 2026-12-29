@@ -20,6 +20,22 @@ changelogs and the tags and now track everything here against one shared version
 
 ## Unreleased
 
+### Backend
+
+- Security: semver 7.8.6, used by the library that signs sessions, closes a slow-parsing issue.
+
+### Frontend
+
+- Security: es-toolkit 1.54, used by the calorie charts, closes a high-severity advisory.
+- Changed: Next.js 16.5.3, which includes the 16.5.2 security release. None of the issues it fixes was found to be reachable on this site.
+- Changed: axios 1.23, Redux Toolkit 2.17, react-redux 9.3.3, i18next 27.2.17, react-i18next 18.0.5 and lucide-react 1.96.
+
+### Project
+
+- Changed: the minor and patch updates of the tooling released since 5.5 (Playwright 1.66.1, typescript-eslint 8.77, stylelint 18.3, Prettier 3.10.3, testcontainers 12.2.3 and others). sass 2 is held back until Next.js supports it.
+- Changed: the frontend tests are compiled by Next.js itself (`next/jest`), the same compiler that builds the site, so `@swc/core`, `@swc/jest` and `identity-obj-proxy` are gone.
+- Security: the test tools no longer pull in the vulnerable versions of glob, minimatch and parse5: Jest is pinned to glob 14, and the frontend tests run on jsdom 31. `npm audit` reports nothing, development packages included.
+
 ## 5.5 - 2026-12-11
 
 ### Backend

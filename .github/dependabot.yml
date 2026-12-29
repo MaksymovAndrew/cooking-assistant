@@ -15,7 +15,7 @@ updates:
                   - minor
                   - patch
       ignore:
-          # typescript-eslint peers on typescript <6.1.0 (still true of 8.75.0, checked 2026-12-11),
+          # typescript-eslint peers on typescript <6.1.0 (still true of 8.79.0, checked 2026-12-29),
           # so TS 7 would cost every type-aware lint rule
           - dependency-name: "typescript"
             update-types: ["version-update:semver-major"]
@@ -25,7 +25,7 @@ updates:
             update-types: ["version-update:semver-major"]
           # ESLint 10 is blocked by one plugin only: eslint-plugin-jsx-a11y@6.10.2
           # peers on <=9 (upstream issue #1075, open since Feb 2026, no fork;
-          # still the only blocker on 2026-12-11).
+          # still the only blocker on 2026-12-29).
           # eslint-plugin-import is also capped at ^9 but has a ready replacement in
           # eslint-plugin-import-x; typescript-eslint already allows ^10. So when
           # jsx-a11y ships support, move all three packages in one maintenance
@@ -33,6 +33,9 @@ updates:
           - dependency-name: "eslint"
             update-types: ["version-update:semver-major"]
           - dependency-name: "@eslint/js"
+            update-types: ["version-update:semver-major"]
+          # next peers on sass ^1.3.0 (still true of 16.5.3, checked 2026-12-29)
+          - dependency-name: "sass"
             update-types: ["version-update:semver-major"]
 
     # actions are pinned to commit SHAs; Dependabot moves the SHA and the version comment together

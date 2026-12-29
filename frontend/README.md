@@ -22,7 +22,7 @@ carry the cookie.
 - **i18next + react-i18next** - all user-facing strings (one namespace per domain; the page's language comes from the URL)
 - **Recharts** - charts on the stats page (lazy-loaded)
 - **lucide-react** + hand-authored SVG icon components (`src/components/icons/`) - iconography
-- **Jest 30 + @swc/jest + React Testing Library + jsdom** - test suite (~390 co-located test files,
+- **Jest 30 + next/jest + React Testing Library + jsdom** - test suite (~390 co-located test files,
   80% coverage gate)
 
 ## Running locally
@@ -633,7 +633,7 @@ The shared components carry it, so a page built from them gets it - build on the
 
 ## Testing
 
-Jest 30 + `@swc/jest` + React Testing Library + jsdom. ~390 co-located `__tests__/` files across `app/`,
+Jest 30 + `next/jest` + React Testing Library + jsdom. ~390 co-located `__tests__/` files across `app/`,
 `api/`, `redux/`, `hooks/`, `components/`, `utils/`, and `i18n/`; `npm run test:coverage` enforces
 an 80% global threshold (branches/functions/lines/statements).
 

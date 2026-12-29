@@ -1,5 +1,5 @@
 {
-    // editor + `tsc -b` type-check view of the tests; @swc/jest transforms tests at
+    // editor + `tsc -b` type-check view of the tests; next/jest transforms tests at
     // runtime (no type-check), so no separate CommonJS tsconfig is needed anymore
     "extends": "./tsconfig.app.json",
     "compilerOptions": {

@@ -3,13 +3,16 @@ import type {
     RecipeFormChangeMessages,
     RecipeFormCreateMessages,
     RecipeFormIngredient,
+    RecipeFormStep,
 } from "types/recipeForm";
+
+import { isBlankStep } from "utils/recipeSteps";
 
 const MAX_HOURS = 99;
 
 export interface RecipeFormValues {
     title: string;
-    content: string;
+    steps: RecipeFormStep[];
     selectedIngredients: RecipeFormIngredient[];
     selectedTypeId: number | null;
     cookingHours: string;
@@ -18,7 +21,7 @@ export interface RecipeFormValues {
 
 export interface RecipeFormErrors {
     titleError: string | null;
-    descriptionError: string | null;
+    stepsError: string | null;
     ingredientsError: string | null;
     typeError: string | null;
     cookingTimeError: string | null;
@@ -49,13 +52,18 @@ export const cookingTimeError = (
     return isValidTime ? null : messages.errorCookingTimeInvalid;
 };
 
+export const stepsError = (
+    steps: RecipeFormStep[],
+    messages: RecipeFormChangeMessages,
+): string | null => (steps.every(isBlankStep) ? messages.errorSteps : null);
+
 // every rule runs, so one submit shows every problem at once
 export const recipeFormErrors = (
     values: RecipeFormValues,
     messages: RecipeFormCreateMessages,
 ): RecipeFormErrors => ({
     titleError: values.title.trim() ? null : messages.errorTitle,
-    descriptionError: values.content.trim() ? null : messages.errorDescription,
+    stepsError: stepsError(values.steps, messages),
     ingredientsError:
         values.selectedIngredients.length === 0
             ? messages.errorIngredients

@@ -24,11 +24,15 @@ changelogs and the tags and now track everything here against one shared version
 
 - Fixed: a request body over the 100 KB limit is answered with 413 and the `payload_too_large` code instead of a server error.
 - Added: `GET /user-ingredients/cook` lists what you cooked, newest first, a page at a time.
+- Added: a recipe is stored as separate steps with an optional description. Existing recipes were split by their numbered lines, and the recipe requests and responses carry `steps` and `description` instead of `content`.
+- Changed: the lists of recipes and a menu's recipes no longer carry the recipe text, which nothing there showed.
 - Security: semver 7.8.6, used by the library that signs sessions, closes a slow-parsing issue.
 
 ### Frontend
 
 - Added: a "Cooked" tab on the ingredients page shows what you cooked and when, day by day. A cooking can be undone from there for ten minutes, not only from the message that appears right after it.
+- Added: a recipe is written step by step. Every step has its own field that can be moved, removed or dragged by its handle, and a short description of the dish is optional. The recipe page shows the steps as a numbered list, and search engines get them as real steps.
+- Fixed: an ingredient or a recipe dragged onto the last row of a form's list lands last; before, it stopped one row short.
 - Fixed: the preview image of an address that is not a language (such as `/.env/opengraph-image/card`) answers 404 instead of showing the site's card.
 - Fixed: the two buttons of a dialog are always the same size, side by side when both labels fit and one under the other when they do not.
 - Fixed: the goal line of the calorie history sits at the height of a day that met the goal, and the "Today" label fits its column in every language.

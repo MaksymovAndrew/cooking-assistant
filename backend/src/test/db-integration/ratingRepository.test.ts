@@ -50,7 +50,8 @@ describe("PgRatingRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title,
-            content: "Rating fixture.",
+            description: null,
+            steps: ["Rating fixture."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],

@@ -58,6 +58,7 @@ export const RecipeDetailsView: React.FC<RecipeDetailsViewProps> = ({
                         />
                     </div>
                     <RecipeDetailsSecondary
+                        recipe={recipe}
                         ingredientsAreaClassName={
                             styles["recipe-details-page__ingredients-area"]
                         }
@@ -67,16 +68,10 @@ export const RecipeDetailsView: React.FC<RecipeDetailsViewProps> = ({
                         availability={availability}
                         haveCount={haveCount}
                         missingCount={missingCount}
-                        isOwner={recipe.isOwner}
                         portionCount={portions.count}
                         onIncrement={portions.increment}
                         onDecrement={portions.decrement}
-                        hasCustomCalories={recipe.calories_override !== null}
-                        content={recipe.content}
-                        language={recipe.language}
                         allergens={allergens}
-                        recipeId={recipe.id}
-                        tags={recipe.tags}
                     />
                 </div>
             </div>

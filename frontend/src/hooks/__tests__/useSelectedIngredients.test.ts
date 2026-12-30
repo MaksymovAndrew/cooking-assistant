@@ -145,7 +145,7 @@ describe("useSelectedIngredients", () => {
     });
 
     // a splice-based reorder must shift the target index for the removed dragged item
-    it("should move an ingredient to land right before a target further down the list", () => {
+    it("should move an ingredient to the end when it lands on the last one", () => {
         const { result } = renderHook(() => useSelectedIngredients());
 
         act(() => {
@@ -162,8 +162,8 @@ describe("useSelectedIngredients", () => {
         expect(idsOf(result.current.selectedIngredients)).toEqual([
             ING_B.id,
             ING_C.id,
-            ING_A.id,
             ING_D.id,
+            ING_A.id,
         ]);
     });
 });

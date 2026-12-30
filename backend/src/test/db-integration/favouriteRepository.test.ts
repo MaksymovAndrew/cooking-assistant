@@ -49,7 +49,8 @@ describe("PgFavouriteRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title,
-            content: "Favourite fixture.",
+            description: null,
+            steps: ["Favourite fixture."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],

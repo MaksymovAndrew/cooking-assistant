@@ -48,7 +48,8 @@ describe("PgMenuRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title: "Menu-linked recipe",
-            content: "For menu tests.",
+            description: null,
+            steps: ["For menu tests."],
             language: "en",
             person_id: ownerId,
             ingredients: [
@@ -171,7 +172,8 @@ describe("PgMenuRepository (real Postgres)", () => {
         const makeRecipeUsing = async (ingredientIds: number[]) => {
             const recipe = Recipe.forCreation({
                 title: "Allergen recipe",
-                content: "For allergen tests.",
+                description: null,
+                steps: ["For allergen tests."],
                 language: "en",
                 person_id: ownerId,
                 ingredients: ingredientIds.map((id) => ({
@@ -280,7 +282,8 @@ describe("PgMenuRepository (real Postgres)", () => {
         );
         const recipe = Recipe.forCreation({
             title: "Calorie-bearing recipe",
-            content: "For stats tests.",
+            description: null,
+            steps: ["For stats tests."],
             language: "en",
             person_id: ownerId,
             cooking_time: 2,

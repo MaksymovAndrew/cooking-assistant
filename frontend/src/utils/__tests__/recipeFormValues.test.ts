@@ -12,7 +12,8 @@ const RECIPE: RecipeDetails = {
     id: 1,
     title: "Borscht",
     language: "en",
-    content: "boil",
+    description: null,
+    steps: ["boil"],
     ingredients: [
         {
             id: 3,
@@ -44,7 +45,8 @@ describe("recipeToFormValues", () => {
     it("should split the cooking time and carry each ingredient's quantity", () => {
         expect(recipeToFormValues(RECIPE)).toEqual({
             title: "Borscht",
-            content: "boil",
+            description: "",
+            steps: [{ id: 1, text: "boil" }],
             language: "en",
             cookingHours: "1",
             cookingMinutes: "35",
@@ -86,7 +88,8 @@ describe("form values to a request", () => {
     };
     const sharedFields = {
         title: "Borscht",
-        content: "boil",
+        description: null,
+        steps: ["boil"],
         language: "en",
         type_id: 2,
         cooking_time: 65,
@@ -105,6 +108,20 @@ describe("form values to a request", () => {
             ...sharedFields,
             ingredients: [{ id: 3, quantity_recipe_ingredients: 2 }],
         });
+    });
+
+    it("should drop blank steps and a blank description", () => {
+        expect(
+            formValuesToCreateRequest({
+                ...values,
+                description: "  ",
+                steps: [
+                    { id: 1, text: " Chop. " },
+                    { id: 3, text: " " },
+                    { id: 2, text: "Boil." },
+                ],
+            }),
+        ).toMatchObject({ description: null, steps: ["Chop.", "Boil."] });
     });
 
     it("should send a manual calorie value as a number", () => {

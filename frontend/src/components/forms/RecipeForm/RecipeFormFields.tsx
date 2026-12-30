@@ -1,6 +1,7 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
 
+import { RECIPE_DESCRIPTION_LENGTH } from "constants/recipeSteps";
 import type { FormPageKey } from "types/formPage";
 import type { RecipeTypeSummary } from "types/recipeType";
 
@@ -15,6 +16,7 @@ import { TextInput } from "components/ui/TextInput";
 
 import styles from "./RecipeForm.module.scss";
 import { RecipeFormCaloriesCard } from "./RecipeFormCaloriesCard";
+import { RecipeFormStepsCard } from "./RecipeFormStepsCard";
 import { RecipeFormTypeTimeCard } from "./RecipeFormTypeTimeCard";
 
 interface RecipeFormFieldsProps {
@@ -72,19 +74,21 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
                 idPrefix={idPrefix}
             />
 
+            <RecipeFormStepsCard form={form} id={`${idPrefix}-steps`} />
+
             <FormCard>
                 <FormField
                     htmlFor={`${idPrefix}-description`}
-                    label={t(`${keyPrefix}.descriptionLabel`)}
-                    error={form.descriptionError}
+                    label={t("recipeForm.descriptionLabel")}
+                    hint={t("recipeForm.descriptionHint")}
                 >
                     <Textarea
                         id={`${idPrefix}-description`}
-                        rows={4}
-                        value={form.content}
-                        hasError={Boolean(form.descriptionError)}
+                        rows={3}
+                        maxLength={RECIPE_DESCRIPTION_LENGTH}
+                        value={form.description}
                         onChange={(e) => {
-                            form.setContent(e.target.value);
+                            form.setDescription(e.target.value);
                         }}
                     />
                 </FormField>

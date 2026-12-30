@@ -4,13 +4,14 @@ import type {
     RecipeFormChangeMessages,
     RecipeFormCreateMessages,
     RecipeFormIngredient,
+    RecipeFormStep,
 } from "types/recipeForm";
 
 import { useRecipeFormValidation } from "hooks/useRecipeFormValidation";
 
 interface RecipeFormValues {
     title: string;
-    content: string;
+    steps: RecipeFormStep[];
     selectedIngredients: RecipeFormIngredient[];
     selectedTypeId: number | null;
     cookingHours: string;
@@ -20,7 +21,7 @@ interface RecipeFormValues {
 export const useRecipeFormValidators = (values: RecipeFormValues) => {
     const {
         titleError,
-        descriptionError,
+        stepsError,
         ingredientsError,
         typeError,
         cookingTimeError,
@@ -31,7 +32,7 @@ export const useRecipeFormValidators = (values: RecipeFormValues) => {
 
     const {
         title,
-        content,
+        steps,
         selectedIngredients,
         selectedTypeId,
         cookingHours,
@@ -43,7 +44,7 @@ export const useRecipeFormValidators = (values: RecipeFormValues) => {
             validateCreateValues(
                 {
                     title,
-                    content,
+                    steps,
                     selectedIngredients,
                     selectedTypeId,
                     cookingHours,
@@ -53,7 +54,7 @@ export const useRecipeFormValidators = (values: RecipeFormValues) => {
             ),
         [
             title,
-            content,
+            steps,
             selectedIngredients,
             selectedTypeId,
             cookingHours,
@@ -64,13 +65,16 @@ export const useRecipeFormValidators = (values: RecipeFormValues) => {
 
     const validateChange = useCallback(
         (messages: RecipeFormChangeMessages) =>
-            validateChangeValues({ cookingHours, cookingMinutes }, messages),
-        [cookingHours, cookingMinutes, validateChangeValues],
+            validateChangeValues(
+                { steps, cookingHours, cookingMinutes },
+                messages,
+            ),
+        [steps, cookingHours, cookingMinutes, validateChangeValues],
     );
 
     return {
         titleError,
-        descriptionError,
+        stepsError,
         ingredientsError,
         typeError,
         cookingTimeError,

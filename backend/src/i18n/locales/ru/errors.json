@@ -19,6 +19,7 @@
 
     "recipe/not_found": "Рецепт не найден",
     "recipe/ingredients_empty": "Добавьте хотя бы один ингредиент",
+    "recipe/steps_empty": "Добавьте хотя бы один шаг",
     "recipe/ingredients_not_exist": "Одного или нескольких ингредиентов больше нет",
     "recipe/in_pantry_requires_login": "Войдите, чтобы искать рецепты по своим продуктам",
     "recipe/type_not_exist": "Такого типа рецепта нет",

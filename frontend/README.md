@@ -610,7 +610,8 @@ The shared components carry it, so a page built from them gets it - build on the
   `aria-describedby`/`aria-invalid` from its context (`useFormFieldAria`), a hint goes through the
   `hint` prop, and `role="alert"` is for what no single field owns (`FormErrorBanner`, a list's "add at
   least one" error, a failed photo upload). `RecipeForm` and `MenuForm` focus the first invalid field
-  after a failed submit (`useFocusFirstInvalid`).
+  after a failed submit (`useFocusFirstInvalid`). The recipe's step fields share one `FormField`, and adding
+  or removing a step takes focus to the field to write in next (`useStepFocus`).
 - **Names.** Remove buttons, removable chips and move buttons name their item; a field without a label
   of its own is named after its item ("Quantity of {{name}}"); a pantry card is an `<article>` named by
   its ingredient; a number shown on its own, like the missing-ingredients badge on a menu page, has an

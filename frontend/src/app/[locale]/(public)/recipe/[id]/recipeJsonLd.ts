@@ -12,13 +12,6 @@ import { localizePath } from "utils/localePath";
 import { mediaUrl } from "utils/mediaUrl";
 import { quantityWithUnit, recipeTypeLabel } from "utils/referenceLabels";
 
-const instructionSteps = (content: string) =>
-    content
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((text) => ({ "@type": "HowToStep", text }));
-
 // both renditions, since search engines pick the aspect ratio that suits their layout
 const recipeImages = (photoKey: string | null) => {
     const social = mediaUrl(photoKey, "social");
@@ -58,7 +51,10 @@ export const recipeJsonLd = (
         (ingredient) =>
             `${quantityWithUnit(t, locale, ingredient.quantity_recipe_ingredients, ingredient.unit_name)} ${ingredient.name}`,
     ),
-    recipeInstructions: instructionSteps(recipe.content),
+    recipeInstructions: recipe.steps.map((text) => ({
+        "@type": "HowToStep",
+        text,
+    })),
     nutrition:
         recipe.calories_per_portion === null
             ? undefined

@@ -8,13 +8,9 @@ $photo-size: 52px;
     }
 
     &__date {
+        @include section-label;
+
         margin: 0 0 var(--s-3);
-        color: var(--text-muted);
-        font:
-            500 13px "Geist Mono",
-            monospace;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
     }
 
     &__list {

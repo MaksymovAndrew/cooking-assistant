@@ -23,7 +23,8 @@ const SAMPLE: RecipeDetails = {
     id: 7,
     title: "Borscht",
     language: "en",
-    content: "Boil the beetroot.",
+    description: null,
+    steps: ["Boil the beetroot."],
     ingredients: [],
     type_id: 2,
     type_name: "Soup",
@@ -54,8 +55,19 @@ describe("recipe details page", () => {
         expect(metadata.openGraph?.title).toBe("Borscht");
     });
 
+    it("should prefer the author's own description over the first step", async () => {
+        mockedFetch.mockResolvedValue({
+            ...SAMPLE,
+            description: "A family soup.",
+        });
+
+        const metadata = await generateMetadata({ params });
+
+        expect(metadata.description).toBe("A family soup.");
+    });
+
     it("should describe a recipe with no description from what it does know", async () => {
-        mockedFetch.mockResolvedValue({ ...SAMPLE, content: "" });
+        mockedFetch.mockResolvedValue({ ...SAMPLE, steps: [] });
 
         const metadata = await generateMetadata({ params });
 
@@ -65,7 +77,8 @@ describe("recipe details page", () => {
     it("should describe a recipe whose type was deleted without naming one", async () => {
         mockedFetch.mockResolvedValue({
             ...SAMPLE,
-            content: "",
+            description: null,
+            steps: [],
             type_id: null,
             type_name: null,
             cooking_time: null,

@@ -596,6 +596,10 @@ requester's list is ranked by it: favourites first, anything avoided last (favou
 then newest. `hide_avoided=true` drops those recipes and is refused for a guest with `diet/requires_login`;
 `exclude_allergens=gluten,milk` leaves out recipes with any listed allergen and works for everyone.
 
+A recipe's text is `steps` (1 to 30, in the author's order, up to 1000 characters each) and an optional
+`description` (up to 2000). Create, update and the detail response carry them; the lists and a menu's
+recipes leave the text out.
+
 Every recipe and menu carries the `language` it is written in (`en`, `pl`, `ru` or `uk`); creating or
 updating one requires it. Search and detail responses return it, and `languages=pl,uk` keeps records
 written in any of the listed languages - for everyone, guests included. The column was added with a
@@ -806,6 +810,9 @@ Full schema in the initial migration [migrations/1781185648364_initial-schema.sq
   `recipes` through `menu_recipe` (unique on `(menu_id, recipe_id)`, both keys `ON DELETE CASCADE`): a
   recipe deleted by its author simply leaves the menus that held it, and deleting a recipe, menu or
   account is one `DELETE` the cascades finish.
+- `recipes.steps` (`TEXT[]`, in order) and `recipes.description` hold a recipe's text. `recipes.content`,
+  the single text field they replaced, is still written on every save (`legacyRecipeContent.ts`) and read
+  by nothing here: the release before them reads it, so a rollback finds every recipe complete.
 - `recipes.language` / `menu.language` (`en`/`pl`/`ru`/`uk`, `NOT NULL DEFAULT 'en'`) - the language the
   author wrote the record in, required by the create/update schemas. Search and detail rows return it, and
   `languages=` filters on it through one shared clause (`contentLanguageFilterClause`) in both registries.

@@ -21,7 +21,7 @@ describe("useDragReorder", () => {
         expect(onReorder).toHaveBeenCalledWith(1, 3);
     });
 
-    it("should not reorder a drop that no drag started", () => {
+    it("should leave a drop that no row started to the browser", () => {
         const onReorder = jest.fn();
         const { result } = renderHook(() => useDragReorder(IDS, onReorder));
         const event = dropEvent();
@@ -30,7 +30,7 @@ describe("useDragReorder", () => {
             result.current.dragProps(3).onDrop(event);
         });
 
-        expect(event.preventDefault).toHaveBeenCalled();
+        expect(event.preventDefault).not.toHaveBeenCalled();
         expect(onReorder).not.toHaveBeenCalled();
     });
 
@@ -55,12 +55,15 @@ describe("useDragReorder", () => {
         const { result } = renderHook(() => useDragReorder(IDS, jest.fn()));
         const event = dropEvent();
 
+        act(() => {
+            result.current.dragProps(1).onDragStart();
+        });
         result.current.dragProps(2).onDragOver(event);
 
         expect(event.preventDefault).toHaveBeenCalled();
     });
 
-    it("should move a row up by landing it before its upper neighbour", () => {
+    it("should move a row up into its upper neighbour's place", () => {
         const onReorder = jest.fn();
         const { result } = renderHook(() => useDragReorder(IDS, onReorder));
 
@@ -69,13 +72,13 @@ describe("useDragReorder", () => {
         expect(onReorder).toHaveBeenCalledWith(2, 1);
     });
 
-    it("should move a row down by landing its lower neighbour before it", () => {
+    it("should move a row down into its lower neighbour's place", () => {
         const onReorder = jest.fn();
         const { result } = renderHook(() => useDragReorder(IDS, onReorder));
 
         result.current.move(2, 1);
 
-        expect(onReorder).toHaveBeenCalledWith(3, 2);
+        expect(onReorder).toHaveBeenCalledWith(2, 3);
     });
 
     it("should not reorder a move past the end of the list", () => {

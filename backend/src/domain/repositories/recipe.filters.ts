@@ -29,7 +29,6 @@ export interface RecipeFilters {
 export interface RecipeSearchRow extends RecordRating {
     id: number;
     title: string;
-    content: string;
     language: Locale;
     isOwner: boolean;
     isFavourite: boolean | null;

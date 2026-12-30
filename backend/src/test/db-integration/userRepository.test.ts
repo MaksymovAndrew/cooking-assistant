@@ -416,7 +416,8 @@ describe("PgUserRepository (real Postgres)", () => {
 
         const ownedRecipe = Recipe.forCreation({
             title: "Owner's recipe",
-            content: "Linked into someone else's menu too.",
+            description: null,
+            steps: ["Linked into someone else's menu too."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],

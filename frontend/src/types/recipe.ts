@@ -49,7 +49,8 @@ export interface RecipeDetailIngredient extends CatalogIngredientRef {
 export interface RecipeDetails extends RecordRating {
     id: number;
     title: string;
-    content: string;
+    description: string | null;
+    steps: string[];
     language: Locale;
     ingredients: RecipeDetailIngredient[];
     type_id: number | null;
@@ -104,7 +105,8 @@ export interface CreateRecipeIngredient {
 
 export interface CreateRecipeRequest {
     title: string;
-    content: string;
+    description: string | null;
+    steps: string[];
     language: Locale;
     ingredients: CreateRecipeIngredient[];
     type_id: number | null;
@@ -119,7 +121,8 @@ export interface UpdateRecipeIngredient {
 
 export interface UpdateRecipeRequest {
     title: string;
-    content: string;
+    description: string | null;
+    steps: string[];
     language: Locale;
     type_id: number | null;
     cooking_time: number;

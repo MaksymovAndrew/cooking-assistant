@@ -9,6 +9,17 @@
     @include text-field;
 }
 
+.textarea--auto-grow {
+    min-height: 44px;
+
+    // a browser without it keeps the resize handle, so no text is out of reach
+    @supports (field-sizing: content) {
+        field-sizing: content;
+        overflow: hidden;
+        resize: none;
+    }
+}
+
 .textarea--error {
     @include text-field-invalid;
 }

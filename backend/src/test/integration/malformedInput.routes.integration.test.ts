@@ -57,7 +57,8 @@ describe("malformed input", () => {
             .set("Cookie", authCookie(7))
             .send({
                 title: "a".repeat(FIELD_LIMITS.RECIPE_TITLE_LENGTH + 1),
-                content: "Boil it",
+                description: null,
+                steps: ["Boil it"],
                 language: "en",
                 ingredients: [{ id: 3, quantity: 1 }],
             });

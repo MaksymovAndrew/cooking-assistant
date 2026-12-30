@@ -13,7 +13,6 @@ export async function loadMenuRecipes(
         `SELECT
         r.id AS recipe_id,
         r.title,
-        r.content,
         r.language,
         r.type_id,
         r.creation_date,

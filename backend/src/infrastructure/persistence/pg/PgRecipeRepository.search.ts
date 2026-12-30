@@ -24,7 +24,7 @@ interface RecipeSearchQueryRow extends RecipeSearchRow {
 
 function buildBaseRecipeSelect(ownerPlaceholder: string): string {
     return `
-        SELECT r.id, r.title, r.content, r.language, r.type_id, r.creation_date, r.cooking_time, r.photo_key,
+        SELECT r.id, r.title, r.language, r.type_id, r.creation_date, r.cooking_time, r.photo_key,
                ${caloriesPerPortion("r")} AS calories_per_portion,
                ${authorColumn("r")},
                ${isOwnerColumn("r", ownerPlaceholder)},

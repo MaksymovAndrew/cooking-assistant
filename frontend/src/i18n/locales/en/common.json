@@ -112,6 +112,7 @@
         "auth/new_password_same_as_current": "Your new password must be different from the current one.",
         "recipe/not_found": "This recipe doesn't exist or has been removed.",
         "recipe/ingredients_empty": "Add at least one ingredient.",
+        "recipe/steps_empty": "Add at least one step.",
         "recipe/ingredients_not_exist": "One or more ingredients no longer exist.",
         "recipe/in_pantry_requires_login": "Log in to filter recipes by what's in your pantry.",
         "recipe/type_not_exist": "That recipe type no longer exists. Pick another one.",

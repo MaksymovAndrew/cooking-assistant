@@ -51,4 +51,20 @@
             cursor: default;
         }
     }
+
+    &--lg {
+        flex-direction: row;
+        gap: 0;
+    }
+
+    &--lg &__button {
+        width: 44px;
+        height: 44px;
+        background: none;
+
+        @include respond-to(tablet) {
+            width: 32px;
+            height: 32px;
+        }
+    }
 }

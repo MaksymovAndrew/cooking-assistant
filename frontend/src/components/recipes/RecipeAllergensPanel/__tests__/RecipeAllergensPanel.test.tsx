@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 
 import { API_ROUTES } from "api/endpoints";
 
-import { RecipeDescriptionPanel } from "components/recipes/RecipeDescriptionPanel";
+import { RecipeAllergensPanel } from "components/recipes/RecipeAllergensPanel";
 
 import { mockGetByUrl } from "test/apiClientMock";
 import { renderWithProviders, renderWithRouter } from "test/router";
@@ -12,26 +12,16 @@ jest.mock("api/client");
 
 const AVOIDED_NOTE = "You avoid this";
 
-describe("RecipeDescriptionPanel", () => {
+describe("RecipeAllergensPanel", () => {
     it("should not show the allergens section when there are none", () => {
-        renderWithRouter(
-            <RecipeDescriptionPanel
-                content="Tasty."
-                language="en"
-                allergens={[]}
-            />,
-        );
+        renderWithRouter(<RecipeAllergensPanel allergens={[]} />);
 
         expect(screen.queryByText("Allergens")).not.toBeInTheDocument();
     });
 
     it("should list every allergen when present", () => {
         renderWithRouter(
-            <RecipeDescriptionPanel
-                content="Tasty."
-                language="en"
-                allergens={["gluten", "milk"]}
-            />,
+            <RecipeAllergensPanel allergens={["gluten", "milk"]} />,
         );
 
         expect(screen.getByText("Allergens")).toBeInTheDocument();
@@ -48,11 +38,7 @@ describe("RecipeDescriptionPanel", () => {
         });
 
         renderWithProviders(
-            <RecipeDescriptionPanel
-                content="Tasty."
-                language="en"
-                allergens={["gluten", "milk"]}
-            />,
+            <RecipeAllergensPanel allergens={["gluten", "milk"]} />,
             { store: makeTestStore({ session: { status: "authed" } }) },
         );
 

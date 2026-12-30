@@ -17,7 +17,7 @@ export async function findRecipeByIdWithIngredients(
     currentUserId: number | null,
 ): Promise<RecipeDetailRow | null> {
     const result = await pool.query<RecipeDetailRow>(
-        `SELECT r.id, r.title, r.content, r.language, r.type_id, r.creation_date, r.cooking_time,
+        `SELECT r.id, r.title, r.description, r.steps, r.language, r.type_id, r.creation_date, r.cooking_time,
                   r.calories_override, r.calories_computed, r.photo_key,
                   ${authorColumn("r")},
                   ${isOwnerColumn("r", "$2")},

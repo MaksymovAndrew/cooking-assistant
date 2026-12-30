@@ -8,7 +8,7 @@ import {
 
 const MESSAGES: RecipeFormCreateMessages = {
     errorTitle: "title",
-    errorDescription: "description",
+    errorSteps: "steps",
     errorIngredients: "ingredients",
     errorType: "type",
     errorCookingTimeFormat: "format",
@@ -17,7 +17,7 @@ const MESSAGES: RecipeFormCreateMessages = {
 
 const VALID = {
     title: "Soup",
-    content: "Boil",
+    steps: [{ id: 1, text: "Boil" }],
     selectedIngredients: [
         {
             id: 1,
@@ -72,7 +72,7 @@ describe("recipeFormErrors", () => {
                 {
                     ...VALID,
                     title: " ",
-                    content: "",
+                    steps: [{ id: 1, text: "" }],
                     selectedIngredients: [],
                     selectedTypeId: null,
                 },
@@ -80,7 +80,7 @@ describe("recipeFormErrors", () => {
             ),
         ).toEqual({
             titleError: "title",
-            descriptionError: "description",
+            stepsError: "steps",
             ingredientsError: "ingredients",
             typeError: "type",
             cookingTimeError: null,

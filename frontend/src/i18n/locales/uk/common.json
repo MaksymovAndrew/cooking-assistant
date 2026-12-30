@@ -112,6 +112,7 @@
         "auth/new_password_same_as_current": "Новий пароль має відрізнятися від поточного.",
         "recipe/not_found": "Такого рецепта немає або його видалили.",
         "recipe/ingredients_empty": "Додайте хоча б один інгредієнт.",
+        "recipe/steps_empty": "Додайте хоча б один крок.",
         "recipe/ingredients_not_exist": "Одного чи кількох інгредієнтів більше немає.",
         "recipe/in_pantry_requires_login": "Увійдіть, щоб добирати рецепти за своїми продуктами.",
         "recipe/type_not_exist": "Такого типу рецепта більше немає. Виберіть інший.",

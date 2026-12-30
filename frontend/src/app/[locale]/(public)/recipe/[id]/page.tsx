@@ -36,7 +36,7 @@ const describeRecipe = async (
             : "recipeDetailsPage.metaFallbackDescription";
 
     return toMetaDescription(
-        recipe.content,
+        recipe.description ?? recipe.steps.join(" "),
         t(fallbackKey, {
             type: recipeTypeLabel(t, recipe.type_name)?.toLocaleLowerCase(
                 locale,

@@ -20,6 +20,7 @@ export const ERROR_CODES = {
 
     RECIPE_NOT_FOUND: "recipe/not_found",
     RECIPE_INGREDIENTS_EMPTY: "recipe/ingredients_empty",
+    RECIPE_STEPS_EMPTY: "recipe/steps_empty",
     RECIPE_INGREDIENTS_NOT_EXIST: "recipe/ingredients_not_exist",
     RECIPE_IN_PANTRY_REQUIRES_LOGIN: "recipe/in_pantry_requires_login",
     RECIPE_TYPE_NOT_EXIST: "recipe/type_not_exist",

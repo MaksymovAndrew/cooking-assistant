@@ -53,6 +53,7 @@ export const useUpdateRecipePage = () => {
 
         if (
             !form.validateChange({
+                errorSteps: t("recipeForm.errorSteps"),
                 errorCookingTimeFormat: t(
                     "changeRecipePage.errorCookingTimeFormat",
                 ),

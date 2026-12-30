@@ -16,7 +16,8 @@ export interface RecipeIngredient {
 
 export interface RecipeCreationInput {
     title?: string;
-    content?: string;
+    description: string | null;
+    steps: string[];
     language: Locale;
     person_id?: number;
     ingredients: RecipeIngredientInput[];
@@ -32,16 +33,23 @@ export type RecipeCreationData = Omit<RecipeCreationInput, "ingredients"> & {
 
 export type RecipeUpdateData = Omit<RecipeCreationData, "person_id">;
 
-// the one rule the request schema leaves to the domain
+// the rules the request schema leaves to the domain
 function assertHasIngredients(ingredients: RecipeIngredient[]): void {
     if (ingredients.length === 0) {
         throw new ValidationError(ERROR_CODES.RECIPE_INGREDIENTS_EMPTY);
     }
 }
 
+function assertHasSteps(steps: string[]): void {
+    if (steps.length === 0) {
+        throw new ValidationError(ERROR_CODES.RECIPE_STEPS_EMPTY);
+    }
+}
+
 export class Recipe {
     declare title?: string;
-    declare content?: string;
+    declare description: string | null;
+    declare steps: string[];
     declare language: Locale;
     declare person_id?: number;
     declare ingredients: RecipeIngredient[];
@@ -51,7 +59,8 @@ export class Recipe {
 
     static forCreation({
         title,
-        content,
+        description,
+        steps,
         language,
         person_id,
         ingredients,
@@ -60,10 +69,12 @@ export class Recipe {
         calories_override,
     }: RecipeCreationData): Recipe {
         assertHasIngredients(ingredients);
+        assertHasSteps(steps);
 
         return new Recipe({
             title,
-            content,
+            description,
+            steps,
             language,
             person_id,
             ingredients,
@@ -75,7 +86,8 @@ export class Recipe {
 
     static forUpdate({
         title,
-        content,
+        description,
+        steps,
         language,
         ingredients,
         type_id,
@@ -83,10 +95,12 @@ export class Recipe {
         calories_override,
     }: RecipeUpdateData): Recipe {
         assertHasIngredients(ingredients);
+        assertHasSteps(steps);
 
         return new Recipe({
             title,
-            content,
+            description,
+            steps,
             language,
             ingredients,
             type_id,

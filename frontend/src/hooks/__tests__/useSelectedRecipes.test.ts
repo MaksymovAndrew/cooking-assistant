@@ -64,7 +64,7 @@ describe("useSelectedRecipes", () => {
         expect(recipeIdsOf(result.current.selectedRecipes)).toEqual([1, 3, 4]);
     });
 
-    it("should move a recipe to land right before a target further down the list", () => {
+    it("should move a recipe to the end when it lands on the last one", () => {
         const { result } = selectFour();
 
         act(() => {
@@ -72,7 +72,7 @@ describe("useSelectedRecipes", () => {
         });
 
         expect(recipeIdsOf(result.current.selectedRecipes)).toEqual([
-            2, 3, 1, 4,
+            2, 3, 4, 1,
         ]);
     });
 });

@@ -7,7 +7,8 @@ import { renderHookWithStore } from "test/store";
 const fillValid = (form: ReturnType<typeof useRecipeForm>) => {
     form.setInitialValues({
         title: "Soup",
-        content: "boil",
+        description: "",
+        steps: [{ id: 1, text: "boil" }],
         language: "en",
         cookingHours: "0",
         cookingMinutes: "30",

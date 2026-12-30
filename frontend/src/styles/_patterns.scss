@@ -112,6 +112,15 @@
         sans-serif;
 }
 
+@mixin section-label {
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font:
+        500 13px "Geist Mono",
+        monospace;
+}
+
 // a record's action: a square icon on a phone, wide enough for its label from tablet up
 @mixin record-action {
     display: inline-flex;

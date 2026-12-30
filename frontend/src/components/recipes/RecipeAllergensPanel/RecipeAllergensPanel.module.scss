@@ -1,37 +1,13 @@
 @use "styles/abstracts" as *;
 
-.recipe-description-panel {
+.recipe-allergens-panel {
     &__label {
-        display: block;
-        margin-bottom: 10px;
-        color: var(--text-muted);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        font:
-            500 13px "Geist Mono",
-            monospace;
-    }
+        @include section-label;
 
-    &__content {
-        @include wrap-anywhere;
-
-        margin: 0 0 var(--s-6);
-        white-space: pre-line;
-        color: var(--text-2);
-        font:
-            400 15px/1.65 Inter,
-            sans-serif;
-    }
-
-    &__allergens-head {
         display: flex;
         align-items: center;
         gap: 7px;
-        margin-bottom: 11px;
-
-        .recipe-description-panel__label {
-            margin-bottom: 0;
-        }
+        margin: 0 0 11px;
     }
 
     &__dot {
@@ -42,7 +18,7 @@
         background: var(--warning);
     }
 
-    &__allergens {
+    &__list {
         display: flex;
         flex-wrap: wrap;
         gap: var(--s-2);

@@ -16,7 +16,7 @@ export interface DragRowProps {
     onDragEnd: () => void;
 }
 
-// onReorder(fromId, toId) lands fromId right before toId, for drags and one-step moves alike
+// onReorder(fromId, toId) puts fromId in toId's place, for drags and one-step moves alike
 export const useDragReorder = (
     ids: number[],
     onReorder: (fromId: number, toId: number) => void,
@@ -28,16 +28,19 @@ export const useDragReorder = (
         onDragStart: () => {
             setDraggedId(id);
         },
+        // anything else dragged over a row, like a piece of text into its field, is the browser's
         onDragOver: (event) => {
-            event.preventDefault();
+            if (draggedId !== null) {
+                event.preventDefault();
+            }
         },
         onDrop: (event) => {
-            event.preventDefault();
-
-            if (draggedId !== null) {
-                onReorder(draggedId, id);
+            if (draggedId === null) {
+                return;
             }
 
+            event.preventDefault();
+            onReorder(draggedId, id);
             setDraggedId(null);
         },
         onDragEnd: () => {

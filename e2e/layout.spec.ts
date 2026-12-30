@@ -6,6 +6,7 @@ import { createMenuViaForm, createRecipeViaForm } from "./forms";
 import type { LayoutDefects } from "./layoutDefects";
 import { findLayoutDefects } from "./layoutDefects";
 import { PRIMARY_STORAGE_STATE } from "./sharedAccounts";
+import { untilStill } from "./untilStill";
 
 // the longest labels live in different languages, so every page is measured in all of them
 const LOCALES = ["en", "pl", "ru", "uk"];
@@ -98,6 +99,8 @@ async function expectSoundLayout(target: Page, route: string): Promise<void> {
             target.getByRole("heading", { level: 1 }).first(),
         ).toBeVisible();
         await expect(target.locator(LOADING)).toHaveCount(0);
+        // blocks built from the viewer's own data arrive after the page itself
+        await target.evaluate(untilStill);
         await target.evaluate(() => document.fonts.ready);
 
         for (const viewport of VIEWPORTS) {

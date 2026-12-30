@@ -9,6 +9,10 @@
     background: var(--surface);
     box-shadow: var(--e-1);
 
+    @include respond-to-narrow-phone {
+        padding-inline: var(--s-4);
+    }
+
     // a phone puts the portions stepper on its own line, under the title
     &__header {
         display: flex;
@@ -165,6 +169,10 @@
         border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
         border-radius: var(--r-md);
         background: color-mix(in srgb, var(--warning) 9%, var(--surface));
+
+        @include respond-to-narrow-phone {
+            padding-inline: var(--s-2);
+        }
     }
 
     &__banner-body {
@@ -206,6 +214,11 @@
             grid-column: 2;
             justify-self: start;
             padding-inline: var(--s-4);
+        }
+
+        @include respond-to-narrow-phone {
+            padding-inline: var(--s-1);
+            font-size: 12px;
         }
     }
 

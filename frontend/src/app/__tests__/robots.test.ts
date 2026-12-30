@@ -25,17 +25,11 @@ describe("robots", () => {
         expect(disallow).not.toContain("/uk/all-recipes");
     });
 
-    it("should keep crawlers away from the emailed one-time links in every language", () => {
+    it("should let crawlers read the noindex of the emailed one-time pages", () => {
         const { disallow } = robots().rules as { disallow: string[] };
 
-        expect(disallow).toEqual(
-            expect.arrayContaining([
-                "/reset-password",
-                "/verify-email",
-                "/pl/reset-password",
-                "/uk/verify-email",
-            ]),
-        );
+        expect(disallow).not.toContain("/reset-password");
+        expect(disallow).not.toContain("/uk/verify-email");
         expect(disallow).not.toContain("/login");
         expect(disallow).not.toContain("/ru/registration");
     });

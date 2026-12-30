@@ -293,10 +293,10 @@ Data flow: page/hook -> RTK Query hook (`redux/services/*`) -> `axiosBaseQuery` 
   The sign-in pages are client components, so each `(auth)` route has a pass-through `layout.tsx`
   (`AuthRouteLayout`) that exports their metadata through `utils/authPageMetadata.ts`.
   `sitemap.ts` lists public URLs only, each in every language and with a `lastModified` from the
-  record's `creation_date`; `robots.ts` derives its disallow list from `constants/routes.ts` for every
-  language - the private prefixes plus `UNINDEXED_AUTH_PATHS`, the reset-password and verify-email
-  pages an emailed link opens, which are also `noindex` themselves; the `(private)` layout carries one
-  `noindex` for the group.
+  record's `creation_date`; `robots.ts` disallows the private prefixes of `constants/routes.ts` in every
+  language, and the `(private)` layout carries one `noindex` for the group. The pages an emailed link
+  opens (`UNINDEXED_AUTH_PATHS`) are `noindex` but not disallowed: a crawler has to read a page to see
+  its `noindex`.
 - **Link previews and structured data.** Each public route has an `opengraph-image.tsx` rendering a
   1200x630 card through `next/og` (`SocialCard`, drawn by `app/socialImage.tsx`, which loads the brand
   fonts once - Lora covers the Cyrillic Fraunces lacks, the same pairing `styles/_fonts.scss` makes for
@@ -664,7 +664,8 @@ writing tests. Conventions:
 - SCSS modules for styling, one per component; the colour tokens, breakpoints, mixins and keyframes live
   in `src/styles/` (a module `@include`s the keyframes it animates with, since CSS modules scope their
   names per file). A look several components share, such as a text field or a popover, is a mixin in
-  `styles/_patterns.scss`; one with its own markup is a component. Class names are joined with `cx()` from `utils/cx`. Stylelint guards CSS/SCSS.
+  `styles/_patterns.scss`; one with its own markup is a component. Class names are joined with `cx()`
+  from `utils/cx`. Stylelint guards CSS/SCSS.
 - `"use client"` marks where a server component hands over to the client - a page, an island, a
   provider. Hooks never carry it: they only ever run inside a client component.
 - A new route is a folder under `src/app/` in the group matching its access, holding the page as

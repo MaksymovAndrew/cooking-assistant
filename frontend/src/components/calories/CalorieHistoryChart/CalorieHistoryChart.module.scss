@@ -29,7 +29,6 @@
     }
 
     &__chart {
-        position: relative;
         flex: 1;
         min-width: 0;
     }
@@ -42,8 +41,21 @@
             color-mix(in srgb, var(--text-muted) 50%, transparent);
     }
 
-    &__bars-wrapper {
+    // the kcal and day labels of a week sit outside the area its bars and goal line are measured in
+    &__plot {
+        --plot-height: 176px;
+        --value-space: 0px;
+        --day-space: 0px;
+        --bar-area: calc(
+            var(--plot-height) - var(--value-space) - var(--day-space)
+        );
+
         position: relative;
+    }
+
+    &__plot--week {
+        --value-space: 18px;
+        --day-space: 18px;
     }
 
     // HorizontalScrollbar replaces the hidden native bar, so dragging works with a mouse too
@@ -51,17 +63,12 @@
         display: flex;
         align-items: flex-end;
         gap: var(--s-2);
-        height: 176px;
+        height: var(--plot-height);
         overflow-x: auto;
         scrollbar-width: none;
 
         &::-webkit-scrollbar {
             display: none;
-        }
-
-        // a week always fits, so its days share the width and a long label may spill into the gap
-        &--week {
-            overflow: visible;
         }
     }
 
@@ -71,16 +78,21 @@
         flex-direction: column;
         align-items: center;
         justify-content: flex-end;
-        gap: var(--s-1);
         height: 100%;
     }
 
-    &__bars--week &__column {
+    // a week always fits: its days share the width, and today takes at least what its label needs
+    &__plot--week &__column {
         flex: 1 1 0;
         min-width: 0;
     }
 
+    &__plot--week &__column--today {
+        min-width: min-content;
+    }
+
     &__value {
+        height: var(--value-space);
         color: var(--text-muted);
         font:
             500 10px "Geist Mono",
@@ -88,6 +100,7 @@
     }
 
     &__bar {
+        flex: none;
         width: 100%;
         min-height: 2px;
         border-radius: 6px 6px 3px 3px;
@@ -125,6 +138,11 @@
     }
 
     &__day-label {
+        display: flex;
+        flex: none;
+        align-items: flex-end;
+        height: var(--day-space);
+        white-space: nowrap;
         color: var(--text-muted);
         font:
             400 11px Inter,

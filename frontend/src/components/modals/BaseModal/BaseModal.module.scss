@@ -134,16 +134,11 @@
 
     // every screen: the buttons share the row; a label too long to share takes a full row, the primary on top
     &__footer {
-        display: flex;
+        @include paired-buttons(var(--s-3));
+
         flex: none;
         flex-wrap: wrap-reverse;
-        gap: var(--s-3);
         padding: var(--s-4) 0 calc(var(--s-4) + env(safe-area-inset-bottom));
-
-        // equal shares; a nowrap label never shrinks below its own width, so one too long still wraps the row
-        > * {
-            flex: 1 1 0;
-        }
 
         @include respond-to(tablet) {
             padding-bottom: var(--s-4);

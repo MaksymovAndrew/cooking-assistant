@@ -28,6 +28,7 @@
         "hide": "Приховати пароль"
     },
     "contentCard": {
+        "mine": "Ваш запис",
         "favourite": "До обраного",
         "allergens": "Алергени",
         "containsAllergens": "Містить алергени",

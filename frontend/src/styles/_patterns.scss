@@ -303,3 +303,14 @@
         display: none;
     }
 }
+
+// two buttons share a row equally; a label too long for its half gives each a row of its own
+@mixin paired-buttons($gap) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $gap;
+
+    > * {
+        flex: 1 1 calc(50% - #{$gap} / 2);
+    }
+}

@@ -28,6 +28,10 @@ changelogs and the tags and now track everything here against one shared version
 ### Frontend
 
 - Fixed: the preview image of an address that is not a language (such as `/.env/opengraph-image/card`) answers 404 instead of showing the site's card.
+- Fixed: the two buttons of a dialog are always the same size, side by side when both labels fit and one under the other when they do not.
+- Fixed: the goal line of the calorie history sits at the height of a day that met the goal, and the "Today" label fits its column in every language.
+- Fixed: a screen reader now says which recipes and menus are your own; before, only the colour of the card's border told.
+- Fixed: search engines can read the reset-password and verify-email pages, so their "do not index" mark takes effect.
 - Security: es-toolkit 1.54, used by the calorie charts, closes a high-severity advisory.
 - Changed: Next.js 16.5.3, which includes the 16.5.2 security release. None of the issues it fixes was found to be reachable on this site.
 - Changed: axios 1.23, Redux Toolkit 2.17, react-redux 9.3.3, i18next 27.2.17, react-i18next 18.0.5 and lucide-react 1.96.

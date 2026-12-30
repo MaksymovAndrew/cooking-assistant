@@ -6,8 +6,6 @@ import type { RecordRating } from "types/rating";
 
 import { RatingStars } from "components/ui/RatingStars";
 
-import { cx } from "utils/cx";
-
 import styles from "./RecipeHero.module.scss";
 
 interface RecipeHeroStatsProps {
@@ -20,7 +18,7 @@ interface RecipeHeroStatsProps {
 }
 
 const STAT_ICON_SIZE = 16;
-const SECONDARY_STAT_CLASS = `${styles["recipe-hero__stat"]} ${styles["recipe-hero__stat--secondary"]}`;
+const SECONDARY_STAT_CLASS = styles["recipe-hero__stat--secondary"];
 
 export const RecipeHeroStats: React.FC<RecipeHeroStatsProps> = ({
     formattedCookingTime,
@@ -31,14 +29,13 @@ export const RecipeHeroStats: React.FC<RecipeHeroStatsProps> = ({
     exceedsBudget = false,
 }) => {
     const { t } = useTranslation("recipes");
-    const caloriesStatClassName = cx(
-        styles["recipe-hero__stat"],
-        exceedsBudget && styles["recipe-hero__stat--calorie-over"],
-    );
+    const caloriesStatClassName = exceedsBudget
+        ? styles["recipe-hero__stat--calorie-over"]
+        : undefined;
 
     return (
         <div className={styles["recipe-hero__stats"]}>
-            <div className={styles["recipe-hero__stat"]}>
+            <div>
                 <span className={styles["recipe-hero__stat-label"]}>
                     {t("recipeDetailsPage.cookingTime")}
                 </span>

@@ -6,6 +6,14 @@ In English, Polish, Russian and Ukrainian.
 
 **Try it:** https://cooking-assistant.app - browse without an account, sign up to keep your own.
 
+<p>
+  <img src=".github/screenshots/recipe.jpg" alt="A recipe on a desktop in the dark theme: photo, cooking time, calories and an ingredient list that scales with the portions" width="74%">
+  <img src=".github/screenshots/phone.jpg" alt="The same recipe on a phone in the light theme" width="21.3%">
+</p>
+<p>
+  <img src=".github/screenshots/recipes.jpg" alt="The list of recipes with photos, ratings, cooking time and calories" width="96%">
+</p>
+
 ## What you can do
 
 - **Recipes** - with photos, ingredients that scale with the number of portions, cooking time and

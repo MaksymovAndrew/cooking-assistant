@@ -28,6 +28,7 @@
         "hide": "Ukryj hasło"
     },
     "contentCard": {
+        "mine": "Twoje",
         "favourite": "Do ulubionych",
         "allergens": "Alergeny",
         "containsAllergens": "Zawiera alergeny",

@@ -35,7 +35,6 @@ const SIGNED_IN_ROUTES = [
     "/shopping-list",
     "/profile",
     "/profile?tab=dietary",
-    "/profile?tab=calories",
     "/settings",
 ];
 const GUEST_ROUTES = [

@@ -28,6 +28,7 @@
         "hide": "Hide password"
     },
     "contentCard": {
+        "mine": "Yours",
         "favourite": "Favourite",
         "allergens": "Allergens",
         "containsAllergens": "Contains allergens",

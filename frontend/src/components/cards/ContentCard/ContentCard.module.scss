@@ -154,6 +154,11 @@
             serif;
     }
 
+    // the coloured border says it to the eye
+    &__mine {
+        @include sr-only;
+    }
+
     // each item stays whole; a narrow card moves the next one to a second line
     &__rating {
         display: flex;

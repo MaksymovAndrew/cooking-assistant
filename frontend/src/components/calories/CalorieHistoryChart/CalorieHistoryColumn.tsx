@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocale } from "hooks/useLocale";
 
 import {
-    barHeightPercent,
+    barShare,
     dayTone,
     formatHistoryDay,
     formatWeekday,
@@ -52,7 +52,12 @@ export const CalorieHistoryColumn: React.FC<CalorieHistoryColumnProps> = ({
     const kcal = formatKcal(day.consumed, locale);
 
     return (
-        <div className={styles["calorie-history-chart__column"]}>
+        <div
+            className={cx(
+                styles["calorie-history-chart__column"],
+                isToday && styles["calorie-history-chart__column--today"],
+            )}
+        >
             {showLabels && (
                 <span
                     className={styles["calorie-history-chart__value"]}
@@ -69,7 +74,7 @@ export const CalorieHistoryColumn: React.FC<CalorieHistoryColumnProps> = ({
                 })}
                 className={barClass(day, goal, isToday)}
                 style={{
-                    height: `${barHeightPercent(day.consumed, maxValue)}%`,
+                    height: `calc(var(--bar-area) * ${barShare(day.consumed, maxValue)})`,
                 }}
             />
             {showLabels && (

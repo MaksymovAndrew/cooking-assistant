@@ -25,12 +25,18 @@ const focusAvailable = (items: HTMLElement[], start: number, step: 1 | -1) => {
     }
 };
 
+// opens on the checked item of a radio menu, or on the first one
 export const useMenuArrowKeys = (menuRef: RefObject<HTMLElement | null>) => {
     useEffect(() => {
         const menu = menuRef.current;
 
         if (menu) {
-            focusAvailable(menuItems(menu), 0, 1);
+            const items = menuItems(menu);
+            const checked = items.findIndex(
+                (item) => item.getAttribute("aria-checked") === "true",
+            );
+
+            focusAvailable(items, Math.max(checked, 0), 1);
         }
     }, [menuRef]);
 

@@ -34,16 +34,34 @@ One self-hosted ARM server (Ubuntu 24.04, 2 OCPU / 12 GB, Frankfurt), everything
 
 The deploy key is pinned server-side to a forced command, so the workflow can ask for a deploy and nothing else; it cannot copy a byte. Every file here is put on the server by hand, and a release that changes one carries that copy as a required manual step:
 
-| File                                           | Goes to                                                         |
-| ---------------------------------------------- | --------------------------------------------------------------- |
-| [deploy.sh](deploy.sh)                         | `/srv/bin/`                                                     |
-| [docker-compose.yml](docker-compose.yml)       | `/srv/cooking-assistant/`                                       |
-| [status.sh](status.sh), [backup.sh](backup.sh) | `/srv/bin/`                                                     |
-| [Caddyfile](Caddyfile)                         | `/srv/edge/sites/cooking-assistant.caddy`, followed by a reload |
+| File                                           | Goes to                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| [deploy.sh](deploy.sh)                         | `/srv/bin/`                                                               |
+| [docker-compose.yml](docker-compose.yml)       | `/srv/cooking-assistant/`                                                 |
+| [status.sh](status.sh), [backup.sh](backup.sh) | `/srv/bin/`                                                               |
+| [app-role.sql](app-role.sql)                   | nowhere - it is piped into `psql` (see [Database roles](#database-roles)) |
+| [Caddyfile](Caddyfile)                         | `/srv/edge/sites/cooking-assistant.caddy`, followed by a reload           |
 
 Caddy runs as a container, so the reload is `docker exec caddy caddy reload --config /etc/caddy/Caddyfile` - there is no `caddy` binary on the host, and `sudo caddy reload` only answers `command not found`.
 
-Two of those copies bite quietly. `deploy.sh` gates on the frontend reporting healthy, so copying it without the compose file that defines that health check makes every deploy roll back. And a proxy left on the wrong port reports a fully green deploy while every visitor gets a 502 - both container health checks run inside the project network, so nothing catches it.
+Three of those copies bite. The compose file needs `DB_APP_USER` and `DB_APP_PASSWORD` in `.env` and the role behind them, so both come first: without them every `docker compose` command stops with an error, and a deploy with it. `deploy.sh` gates on the frontend reporting healthy, so copying it without the compose file that defines that health check makes every deploy roll back. And a proxy left on the wrong port reports a fully green deploy while every visitor gets a 502 - both container health checks run inside the project network, so nothing catches it.
+
+## Database roles
+
+Two roles, so a hole in the app cannot become a hole in the database:
+
+- **The owner** (`DB_USER`) owns every table. Postgres, the `migrate` service, `backup.sh` and `status.sh` use it.
+- **`cooking_app`** (`DB_APP_USER`) is what the running backend signs in as. It reads and writes rows and nothing else: no superuser, no schema changes, no access to the migration history. Compose puts it over `DB_USER`/`DB_PASSWORD` in the `backend` service only, so the owner's password is not in that container.
+
+[app-role.sql](app-role.sql) creates the role and its rights, tables of future migrations included, and is safe to repeat. Run it from a checkout, so nothing is left on the server:
+
+```bash
+ssh <server> 'sudo docker exec -i cooking-assistant-postgres-1 psql -v ON_ERROR_STOP=1 -U <DB_USER> -d <DB_NAME>' < deploy/app-role.sql
+```
+
+It sets no password. Set one from `psql` on the server with `\password cooking_app`: the prompt hides it and only its hash is sent, so it reaches no history or log. The same value goes into `DB_APP_PASSWORD`.
+
+**After restoring a dump, run app-role.sql again.** The dumps carry no roles or rights (`--no-owner --no-privileges`). On the same cluster the default privileges bring the rights back, the ones on the migration history included, which the script takes away again; on a new cluster the role does not exist at all and also needs its password.
 
 ## Logs and privacy
 

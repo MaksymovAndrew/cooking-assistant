@@ -22,10 +22,12 @@ changelogs and the tags and now track everything here against one shared version
 
 ### Backend
 
+- Fixed: a request body over the 100 KB limit is answered with 413 and the `payload_too_large` code instead of a server error.
 - Security: semver 7.8.6, used by the library that signs sessions, closes a slow-parsing issue.
 
 ### Frontend
 
+- Fixed: the preview image of an address that is not a language (such as `/.env/opengraph-image/card`) answers 404 instead of showing the site's card.
 - Security: es-toolkit 1.54, used by the calorie charts, closes a high-severity advisory.
 - Changed: Next.js 16.5.3, which includes the 16.5.2 security release. None of the issues it fixes was found to be reachable on this site.
 - Changed: axios 1.23, Redux Toolkit 2.17, react-redux 9.3.3, i18next 27.2.17, react-i18next 18.0.5 and lucide-react 1.96.

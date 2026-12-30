@@ -622,7 +622,7 @@ The shared components carry it, so a page built from them gets it - build on the
   accessible name that says what it counts.
 - **Keyboard.** A draggable list also reorders with `MoveButtons` (`useDragReorder`, `MoveDirection` in
   `types/reorder.ts`), which keep focus on the moved item; a popover gives `usePopoverDismiss` its
-  `triggerRef`, so Escape returns focus to the trigger; a `role="menu"` moves with the arrow, Home and
+  `triggerRef`, so Escape returns focus to the trigger, and it closes when Tab leaves it; a `role="menu"` moves with the arrow, Home and
   End keys (`utils/menuKeyboard.ts`).
 - **Colour.** `--brand-text` for brand-coloured text and icons (`--brand` is for fills, borders and
   focus rings), `--danger-fill` behind a solid danger button (`--danger` is for text); both themes meet

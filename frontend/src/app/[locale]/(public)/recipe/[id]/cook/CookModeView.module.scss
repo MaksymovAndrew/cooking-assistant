@@ -6,10 +6,15 @@
     grid-template:
         "header" auto "progress" auto "body" minmax(0, 1fr)
         "controls" auto / minmax(0, 1fr);
+    max-width: 1280px;
     height: 100vh;
     height: 100dvh;
+    margin-inline: auto;
     background: var(--bg);
     color: var(--text);
+
+    // the sides show only on a screen wider than the frame
+    box-shadow: 0 0 0 1px var(--border);
 
     @include respond-to(tablet) {
         grid-template:

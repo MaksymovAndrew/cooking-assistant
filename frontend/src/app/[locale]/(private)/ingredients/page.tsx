@@ -27,7 +27,7 @@ const IngredientsPage: React.FC = () => {
     const { tab, setTab } = usePantryTab();
     const isPantryReady = !catalog.isLoading && !catalog.isError;
 
-    usePageTitle(t("heading"));
+    usePageTitle(t("page.heading"));
 
     return (
         <AppShell>

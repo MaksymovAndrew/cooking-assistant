@@ -10,6 +10,7 @@ import { PRIMARY_STORAGE_STATE } from "./sharedAccounts";
 // the longest labels live in different languages, so every page is measured in all of them
 const LOCALES = ["en", "pl", "ru", "uk"];
 const VIEWPORTS = [
+    { width: 320, height: 568 },
     { width: 360, height: 800 },
     { width: 375, height: 812 },
     { width: 1280, height: 800 },
@@ -92,6 +93,10 @@ const localized = (locale: string, route: string) =>
 async function expectSoundLayout(target: Page, route: string): Promise<void> {
     for (const locale of LOCALES) {
         await target.goto(localized(locale, route));
+        // a page still waiting for the session is blank, and a blank page has no defects
+        await expect(
+            target.getByRole("heading", { level: 1 }).first(),
+        ).toBeVisible();
         await expect(target.locator(LOADING)).toHaveCount(0);
         await target.evaluate(() => document.fonts.ready);
 

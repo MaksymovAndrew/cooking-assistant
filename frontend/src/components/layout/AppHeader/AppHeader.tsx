@@ -29,7 +29,12 @@ export const AppHeader: React.FC = () => {
 
     return (
         <header className={styles["app-header"]}>
-            <Logo href={ROUTES.home} />
+            <Logo
+                href={ROUTES.home}
+                wordmarkClassName={
+                    isGuest ? styles["app-header__guest-wordmark"] : undefined
+                }
+            />
 
             <div className={styles["app-header__nav"]}>
                 <MainNav />

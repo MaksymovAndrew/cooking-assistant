@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 
 import { useClickOutside } from "hooks/useClickOutside";
 import { useEscapeKey } from "hooks/useEscapeKey";
+import { useTabLeave } from "hooks/useTabLeave";
 
 // focus returns to the trigger on Escape, and on an outside click only if it then landed nowhere
 export const usePopoverDismiss = <T extends HTMLElement>(
@@ -28,6 +29,7 @@ export const usePopoverDismiss = <T extends HTMLElement>(
         },
         isOpen,
     );
+    useTabLeave(ref, onDismiss, isOpen);
     useEscapeKey(() => {
         onDismiss();
         triggerRef?.current?.focus();

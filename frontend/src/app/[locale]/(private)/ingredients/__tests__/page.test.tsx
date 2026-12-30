@@ -107,6 +107,13 @@ beforeEach(() => {
 const deleteMessage = `Are you sure you want to delete the ingredient "${INGREDIENT_NAME}"?`;
 
 describe("IngredientsPage", () => {
+    it("should name the browser tab after the page", async () => {
+        setup();
+        await screen.findByText(INGREDIENT_NAME);
+
+        expect(document.title).toBe("My ingredients · Cooking Assistant");
+    });
+
     it("should show a loading state instead of an empty pantry until it arrives", async () => {
         setup();
 

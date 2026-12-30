@@ -28,6 +28,10 @@
             color var(--dur-fast) var(--ease-out);
 
         @include focus-ring;
+
+        @include respond-to-narrow-phone {
+            padding: 0 var(--s-2);
+        }
     }
 
     &--lg {

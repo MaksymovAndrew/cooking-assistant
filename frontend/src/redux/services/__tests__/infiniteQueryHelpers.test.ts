@@ -34,6 +34,18 @@ describe("flattenPages", () => {
         expect(flattenPages(data)).toEqual([{ id: 1 }, { id: 2 }]);
     });
 
+    it("should show a record once when a new one pushed it onto the next page", () => {
+        const data = {
+            pages: [
+                { items: [{ id: 3 }, { id: 2 }], total: 3 },
+                { items: [{ id: 2 }, { id: 1 }], total: 4 },
+            ],
+            pageParams: [0, 2],
+        };
+
+        expect(flattenPages(data)).toEqual([{ id: 3 }, { id: 2 }, { id: 1 }]);
+    });
+
     it("should return an empty list when there is no data", () => {
         expect(flattenPages(undefined)).toEqual([]);
     });

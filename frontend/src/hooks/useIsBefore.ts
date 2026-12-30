@@ -12,7 +12,8 @@ export const useIsBefore = (deadline: number): boolean => {
         }
 
         const timer = setTimeout(() => {
-            setNow(Date.now());
+            // not the clock: a timer may fire a moment before the clock gets there
+            setNow(deadline);
         }, msLeft);
 
         return () => {

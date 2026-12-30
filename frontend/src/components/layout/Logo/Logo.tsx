@@ -4,12 +4,15 @@ import { useTranslation } from "react-i18next";
 import { DonburiMarkDetailed } from "components/icons";
 import { Link } from "components/ui/Link";
 
+import { cx } from "utils/cx";
+
 import styles from "./Logo.module.scss";
 
 interface LogoProps {
     href?: string;
     withWordmark?: boolean;
     size?: number;
+    wordmarkClassName?: string;
 }
 
 const DEFAULT_SIZE = 28;
@@ -18,6 +21,7 @@ export const Logo: React.FC<LogoProps> = ({
     href,
     withWordmark = true,
     size = DEFAULT_SIZE,
+    wordmarkClassName,
 }) => {
     const { t } = useTranslation();
     const appName = t("appName");
@@ -26,7 +30,9 @@ export const Logo: React.FC<LogoProps> = ({
         <>
             <DonburiMarkDetailed size={size} />
             {withWordmark && (
-                <span className={styles.logo__wordmark}>{appName}</span>
+                <span className={cx(styles.logo__wordmark, wordmarkClassName)}>
+                    {appName}
+                </span>
             )}
         </>
     );

@@ -40,6 +40,13 @@ changelogs and the tags and now track everything here against one shared version
 - Fixed: the two buttons of a dialog are always the same size, side by side when both labels fit and one under the other when they do not.
 - Fixed: the goal line of the calorie history sits at the height of a day that met the goal, and the "Today" label fits its column in every language.
 - Fixed: a screen reader now says which recipes and menus are your own; before, only the colour of the card's border told.
+- Fixed: the browser tab of the ingredients page is named "My ingredients" in the page's language; it said "heading".
+- Fixed: the calorie journal says when something was eaten ("5 min ago"); it showed a technical label instead.
+- Fixed: the calorie journal and the daily-goal dialog use the same typeface as the rest of the app.
+- Fixed: on the narrowest phones (320px) no button or label sticks out of its place in any language: the "Register" button in the header, the theme switch in the settings, the type on the profile cards and a few others.
+- Fixed: the portions on a recipe page stop at 100, the most one cooking accepts; above that, "Cooked it" was refused.
+- Fixed: "Load more" no longer shows a recipe or a menu twice when a new one was added in the meantime.
+- Fixed: a menu or a search list closes when the Tab key leaves it; before, it stayed open over the controls below.
 - Fixed: search engines can read the reset-password and verify-email pages, so their "do not index" mark takes effect.
 - Security: es-toolkit 1.54, used by the calorie charts, closes a high-severity advisory.
 - Changed: Next.js 16.5.3, which includes the 16.5.2 security release. None of the issues it fixes was found to be reachable on this site.

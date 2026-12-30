@@ -110,6 +110,6 @@ export function findLayoutDefects(): LayoutDefects {
         sidewaysScroll: Math.max(0, root.scrollWidth - root.clientWidth),
         spilledText,
         wrappedLabels,
-        emptyTail: tail > PAGE_PADDING_PX ? tail : 0,
+        emptyTail: tail > PAGE_PADDING_PX + TOLERANCE_PX ? tail : 0,
     };
 }

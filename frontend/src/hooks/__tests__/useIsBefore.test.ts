@@ -32,6 +32,17 @@ describe("useIsBefore", () => {
         expect(result.current).toBe(false);
     });
 
+    it("should turn false on time even if the device clock is set back meanwhile", () => {
+        const { result } = renderHook(() => useIsBefore(NOW + 5000));
+
+        jest.setSystemTime(NOW - 60_000);
+        act(() => {
+            jest.advanceTimersByTime(5000);
+        });
+
+        expect(result.current).toBe(false);
+    });
+
     it("should be false for a deadline already behind", () => {
         const { result } = renderHook(() => useIsBefore(NOW - 1));
 

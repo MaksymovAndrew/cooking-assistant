@@ -65,6 +65,7 @@
         font:
             600 11px Inter,
             sans-serif;
+        white-space: nowrap;
     }
 
     &__favourite {
@@ -118,6 +119,7 @@
 
     &__row-header &__tags {
         position: static;
+        flex-wrap: wrap;
     }
 
     &__body {

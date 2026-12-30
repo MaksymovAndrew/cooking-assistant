@@ -28,4 +28,16 @@ describe("usePortionScaling", () => {
 
         expect(result.current.count).toBe(1);
     });
+
+    it("should stop at the most portions one cooking accepts", () => {
+        const { result } = renderHook(() => usePortionScaling());
+
+        act(() => {
+            for (let press = 0; press < 150; press += 1) {
+                result.current.increment();
+            }
+        });
+
+        expect(result.current.count).toBe(100);
+    });
 });

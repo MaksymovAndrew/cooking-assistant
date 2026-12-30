@@ -1,4 +1,4 @@
-import type { NextFunction, Response } from "express";
+import type { NextFunction } from "express";
 
 import { logger } from "config/logger";
 import { ERROR_CODES } from "constants/errorCodes";
@@ -26,7 +26,7 @@ function makeResponse(headersSent = false) {
         headersSent,
         status: jest.fn().mockReturnThis(),
         json: jest.fn(),
-    } as unknown as Response;
+    };
 }
 
 describe("errorHandler", () => {

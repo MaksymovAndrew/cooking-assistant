@@ -46,10 +46,16 @@ describe("registerFieldErrors", () => {
         });
     });
 
-    it("should report only the field that fails", () => {
+    it.each([
+        ["name", ""],
+        ["surname", ""],
+        ["login", "a"],
+        ["email", "nope"],
+        ["password", "short"],
+    ])("should report only the %s when it alone fails", (field, value) => {
         expect(
-            Object.keys(registerFieldErrors({ ...VALID, email: "nope" }, t)),
-        ).toEqual(["email"]);
+            Object.keys(registerFieldErrors({ ...VALID, [field]: value }, t)),
+        ).toEqual([field]);
     });
 });
 

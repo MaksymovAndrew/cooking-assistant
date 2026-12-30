@@ -5,53 +5,6 @@
     flex-direction: column;
     gap: var(--s-2);
 
-    // a phone gives the name a line of its own, with the controls under it
-    &__row {
-        display: grid;
-        grid-template-areas:
-            "grip name"
-            "grip controls";
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
-        gap: var(--s-2) var(--s-3);
-        padding: 11px 14px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface-2);
-
-        @include respond-to(tablet) {
-            grid-template-areas: "grip name controls";
-            grid-template-columns: auto minmax(0, 1fr) auto;
-        }
-    }
-
-    &__grip {
-        grid-area: grip;
-        color: var(--text-muted);
-        cursor: grab;
-    }
-
-    &__name {
-        @include wrap-anywhere;
-
-        grid-area: name;
-        color: var(--text);
-        font:
-            500 14px Inter,
-            sans-serif;
-
-        @include respond-to(tablet) {
-            @include truncate;
-        }
-    }
-
-    &__controls {
-        display: flex;
-        grid-area: controls;
-        align-items: center;
-        gap: var(--s-3);
-    }
-
     &__quantity {
         flex: none;
 
@@ -77,25 +30,6 @@
         @include respond-to(tablet) {
             width: 38px;
             text-align: center;
-        }
-    }
-
-    &__remove {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        border: none;
-        border-radius: 6px;
-        background: none;
-        color: var(--text-muted);
-        cursor: pointer;
-
-        @include on-hover {
-            background: var(--surface);
-            color: var(--danger);
         }
     }
 }

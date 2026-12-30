@@ -202,12 +202,12 @@ src/
 │
 ├── constants/      routes.ts (ROUTES + path builders + PUBLIC_PATHS), pagination, theme, ...
 ├── config/         env.ts (API_BASE_URL), logger.ts (dev-only console wrapper)
-├── i18n/           resources.ts (every language, server-only), createAppI18n.ts, server.ts,
+├── i18n/           resources/ (a file per language, server-only), createAppI18n.ts, server.ts,
 │                   loadCatalog.ts + locales/<locale>/<namespace>.json
 ├── types/          shared TypeScript types (recipe, menu, ingredient, userIngredient, stats, auth, ...)
 ├── utils/          pure helpers (cookingTimeUtils, dateUtils, filters/ - the URL and
 │                   client-side filter framework, ...)
-├── styles/         the colour tokens, and SCSS abstracts (breakpoints, mixins, keyframes) shared by
+├── styles/         the colour tokens, and SCSS abstracts (breakpoints, mixins, patterns, keyframes) shared by
 │                   every module
 ├── test/           Jest setup + shared test helpers (router, store, mocks, constants)
 └── assets/         fonts (Kharkiv Tone, Montserrat)
@@ -520,7 +520,7 @@ there and gets skipped. The calorie switch shows only when the record has calori
 
 ## Internationalization
 
-The page's language is the `[locale]` segment of its URL. [src/i18n/resources.ts](src/i18n/resources.ts)
+The page's language is the `[locale]` segment of its URL. [src/i18n/resources/](src/i18n/resources/index.ts)
 holds every language's strings and is `server-only`; the root layout hands the browser only its own
 language (`RESOURCES[locale]`), so adding a language does not grow anyone's bundle. `providers.tsx`
 builds the i18n instance through [src/i18n/createAppI18n.ts](src/i18n/createAppI18n.ts): on the server a
@@ -563,7 +563,7 @@ language lacks a key English has, lacks one of its own plural forms (`_one`/`_fe
 Polish, Russian and Ukrainian, read from `Intl.PluralRules`), drops a `{{placeholder}}`, leaves a string
 empty or leaves it in English; `RESOURCES` is typed so a missing namespace does not compile. A new
 language is one `LOCALES` entry in `constants/locales.ts` (the backend's copy must match - a backend test
-compares them), a folder under `locales/`, and its entries in `resources.ts` and `loadCatalog.ts`.
+compares them), a folder under `locales/`, a file in `resources/` and its entry in `loadCatalog.ts`.
 
 ### Translations
 
@@ -663,7 +663,8 @@ writing tests. Conventions:
 - All user-facing copy goes through i18n (`useTranslation`), not string literals.
 - SCSS modules for styling, one per component; the colour tokens, breakpoints, mixins and keyframes live
   in `src/styles/` (a module `@include`s the keyframes it animates with, since CSS modules scope their
-  names per file), and class names are joined with `cx()` from `utils/cx`. Stylelint guards CSS/SCSS.
+  names per file). A look several components share, such as a text field or a popover, is a mixin in
+  `styles/_patterns.scss`; one with its own markup is a component. Class names are joined with `cx()` from `utils/cx`. Stylelint guards CSS/SCSS.
 - `"use client"` marks where a server component hands over to the client - a page, an island, a
   provider. Hooks never carry it: they only ever run inside a client component.
 - A new route is a folder under `src/app/` in the group matching its access, holding the page as

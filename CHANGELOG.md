@@ -36,6 +36,7 @@ changelogs and the tags and now track everything here against one shared version
 
 - Security: in production the API signs in to the database as its own restricted role, which reads and writes data but cannot change the schema or act as an administrator. The owner's password no longer reaches the API's container.
 - Added: an end-to-end check that opens every page in all four languages on a phone and a desktop, and fails when anything scrolls sideways, spills out of its box or breaks a button label in two.
+- Changed: the recipe and menu forms, lists, statistics and pickers are built from the same shared components and styles instead of near-copies; nothing looks or works differently.
 - Changed: the minor and patch updates of the tooling released since 5.5 (Playwright 1.66.1, typescript-eslint 8.77, stylelint 18.3, Prettier 3.10.3, testcontainers 12.2.3 and others). sass 2 is held back until Next.js supports it.
 - Changed: the frontend tests are compiled by Next.js itself (`next/jest`), the same compiler that builds the site, so `@swc/core`, `@swc/jest` and `identity-obj-proxy` are gone.
 - Security: the test tools no longer pull in the vulnerable versions of glob, minimatch and parse5: Jest is pinned to glob 14, and the frontend tests run on jsdom 31. `npm audit` reports nothing, development packages included.

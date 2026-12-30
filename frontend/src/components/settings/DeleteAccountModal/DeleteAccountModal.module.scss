@@ -2,20 +2,12 @@
 
 .delete-account-modal {
     &__heading {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--s-4);
+        @include dialog-heading;
     }
 
     &__icon {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 54px;
-        height: 54px;
-        border-radius: 50%;
+        @include dialog-icon;
+
         background: color-mix(in srgb, var(--danger) 14%, transparent);
         color: var(--danger);
     }

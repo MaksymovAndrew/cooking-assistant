@@ -1,4 +1,4 @@
-import { moveBefore, stepMovePair, toggleValue } from "utils/listOrder";
+import { moveBefore, stepMovePair } from "utils/listOrder";
 
 describe("moveBefore", () => {
     it("should move an item forward to just before the drop target", () => {
@@ -29,16 +29,6 @@ describe("moveBefore", () => {
         const list = ["a", "b"];
 
         expect(moveBefore(list, -1, 1)).toBe(list);
-    });
-});
-
-describe("toggleValue", () => {
-    it("should add a value the list lacks", () => {
-        expect(toggleValue([1, 2], 3)).toEqual([1, 2, 3]);
-    });
-
-    it("should remove a value the list holds", () => {
-        expect(toggleValue([1, 2, 3], 2)).toEqual([1, 3]);
     });
 });
 

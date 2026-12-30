@@ -7,6 +7,8 @@ import type { ActiveFilterEntry } from "hooks/useListFilters";
 
 import { ActiveFilterChips } from "components/ui/ActiveFilterChips";
 
+import { activeFilterChips } from "utils/filters/activeFilterChips";
+
 interface RecipeActiveFiltersProps {
     total: number;
     activeFilters: ActiveFilterEntry<RecipeFilterParams>[];
@@ -22,24 +24,10 @@ export const RecipeActiveFilters: React.FC<RecipeActiveFiltersProps> = ({
 }) => {
     const { t } = useTranslation("recipes");
 
-    const chips = activeFilters.flatMap((entry) => {
-        if (!entry.def.chipLabel) {
-            return [];
-        }
-
-        return [
-            {
-                key: entry.def.key,
-                label: entry.def.chipLabel(entry.value, t),
-                onRemove: entry.remove,
-            },
-        ];
-    });
-
     return (
         <ActiveFilterChips
             countLabel={t("filterPanel.recipeCount", { count: total })}
-            chips={chips}
+            chips={activeFilterChips(activeFilters, t)}
             hasActiveFilters={hasActiveFilters}
             onClearAll={resetFilters}
             clearAllLabel={t("filterPanel.clearAll")}

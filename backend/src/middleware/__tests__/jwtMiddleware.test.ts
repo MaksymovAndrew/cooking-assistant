@@ -1,4 +1,4 @@
-import { type Request, response } from "express";
+import { response } from "express";
 import jwt from "jsonwebtoken";
 
 import { SESSION_TOKEN_TYPE } from "config/security";
@@ -9,14 +9,17 @@ import {
     UnauthorizedError,
 } from "domain/errors/AppError";
 
-import { createSessionAuth } from "middleware/jwtMiddleware";
+import {
+    createSessionAuth,
+    type SessionRequest,
+} from "middleware/jwtMiddleware";
 
 import { catchError } from "test/helpers/assertions";
 
 const SESSION_VERSION = 3;
 
-function makeRequest(cookies?: Record<string, string>): Request {
-    return { cookies } as unknown as Request;
+function makeRequest(cookies?: Record<string, string>): SessionRequest {
+    return { cookies };
 }
 
 // rejections travel to errorHandler through next, so every one gets the shared { error, code } body

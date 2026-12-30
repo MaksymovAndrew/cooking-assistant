@@ -1,4 +1,5 @@
 // by alias: a stylesheet reached through a load path cannot resolve its neighbours relatively
 @forward "styles/breakpoints";
 @forward "styles/mixins";
+@forward "styles/patterns";
 @forward "styles/keyframes";

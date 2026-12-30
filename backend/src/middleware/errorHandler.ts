@@ -60,7 +60,7 @@ function toErrorBody(err: unknown, status: number, locale: Locale): ErrorBody {
 function errorHandler(
     err: unknown,
     req: Pick<Request, "acceptsLanguages">,
-    res: Response,
+    res: Pick<Response, "headersSent" | "status" | "json">,
     next: NextFunction,
 ): void {
     const status = getErrorStatus(err);

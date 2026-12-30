@@ -5,13 +5,12 @@ import type { MenuStatistics } from "types/stats";
 
 import { useLocale } from "hooks/useLocale";
 
+import { StatsTiles } from "components/stats/StatsSection";
 import { StatTile } from "components/stats/StatTile";
 
 import { formatKcal } from "utils/calories";
 import { formatNumber } from "utils/intlFormat";
 import { menuCategoryName } from "utils/referenceLabels";
-
-import styles from "./MenuStatsSection.module.scss";
 
 interface MenuStatsTilesProps {
     stats: MenuStatistics;
@@ -31,7 +30,7 @@ export const MenuStatsTiles: React.FC<MenuStatsTilesProps> = ({
     const { mostUsedCategory } = stats;
 
     return (
-        <div className={styles["menu-stats-section__tiles"]}>
+        <StatsTiles>
             <StatTile
                 label={t("statsPage.totalMenusTile")}
                 value={stats.menusCount}
@@ -91,6 +90,6 @@ export const MenuStatsTiles: React.FC<MenuStatsTilesProps> = ({
                 }
                 caption={perMenuCaption}
             />
-        </div>
+        </StatsTiles>
     );
 };

@@ -1,0 +1,305 @@
+@use "styles/breakpoints" as breakpoints;
+@use "styles/mixins" as mixins;
+
+// looks that several components share; a pattern with its own markup is a component instead
+
+@mixin page-heading {
+    margin: 0 0 4px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    font:
+        600 clamp(26px, 4vw, 34px) Fraunces,
+        serif;
+}
+
+@mixin text-field {
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font:
+        400 16px Inter,
+        sans-serif;
+    transition:
+        border-color var(--dur-fast) var(--ease-out),
+        box-shadow var(--dur-fast) var(--ease-out);
+
+    &::placeholder {
+        color: var(--text-muted);
+    }
+
+    @include mixins.input-focus-ring;
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+}
+
+@mixin text-field-invalid {
+    border-color: var(--danger);
+
+    @include mixins.input-focus-ring-invalid;
+}
+
+@mixin header-control {
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition:
+        background var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out);
+
+    @include mixins.focus-ring;
+
+    @include mixins.on-hover {
+        background: var(--surface-2);
+        border-color: var(--brand);
+    }
+}
+
+@mixin popover-panel {
+    padding: var(--s-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--e-3);
+}
+
+@mixin popover-item {
+    border: none;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--text);
+    font:
+        500 14px Inter,
+        sans-serif;
+    text-align: left;
+    cursor: pointer;
+
+    @include mixins.focus-ring;
+
+    @include mixins.on-hover {
+        background: var(--brand-subtle);
+    }
+}
+
+@mixin dialog-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-4);
+}
+
+@mixin dialog-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+}
+
+@mixin dialog-message {
+    margin: var(--s-4) 0 0;
+    color: var(--text-2);
+    text-align: center;
+    font:
+        400 14px/1.5 Inter,
+        sans-serif;
+}
+
+// a record's action: a square icon on a phone, wide enough for its label from tablet up
+@mixin record-action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    width: 46px;
+    height: 46px;
+    padding: 0;
+}
+
+// the dropdown clips, so the list's scrollbar can't poke past the rounded corner
+@mixin picker-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: var(--z-dropdown);
+    display: flex;
+    flex-direction: column;
+    max-height: 240px;
+    margin: 4px 0 0;
+    overflow: hidden;
+    border: 1px solid var(--brand);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--e-3);
+}
+
+@mixin picker-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    list-style: none;
+    padding-inline-start: 0;
+}
+
+@mixin picker-empty {
+    padding: var(--s-3) var(--s-4);
+    color: var(--text-muted);
+    font:
+        400 13px Inter,
+        sans-serif;
+}
+
+@mixin picker-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    border: none;
+    border-top: 1px solid var(--border);
+    background: none;
+    cursor: pointer;
+    text-align: left;
+
+    &:first-child {
+        border-top: none;
+    }
+
+    @include mixins.on-hover {
+        background: var(--brand-subtle);
+    }
+}
+
+@mixin picker-row-name {
+    @include mixins.truncate;
+
+    flex: 1;
+    color: var(--text);
+    font:
+        500 14px Inter,
+        sans-serif;
+
+    strong {
+        color: var(--brand-text);
+    }
+}
+
+@mixin picker-row-tag {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font:
+        500 12px "Geist Mono",
+        monospace;
+}
+
+@mixin stat-card {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: 13px var(--s-4);
+
+    @include mixins.card-surface;
+
+    // the label gets the card's full width under the icon and number
+    @include breakpoints.respond-to(desktop) {
+        display: grid;
+        grid-template-areas:
+            "icon value"
+            "label label";
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: var(--s-2) var(--s-3);
+        padding: var(--s-4) var(--s-5);
+    }
+
+    &__text {
+        @include breakpoints.respond-to(desktop) {
+            display: contents;
+        }
+    }
+}
+
+@mixin stat-card-value {
+    display: block;
+    color: var(--text);
+    font:
+        700 24px/1 "Geist Mono",
+        monospace;
+
+    @include breakpoints.respond-to(tablet) {
+        font-size: 26px;
+    }
+
+    @include breakpoints.respond-to(desktop) {
+        grid-area: value;
+        font-size: 30px;
+    }
+}
+
+@mixin portions-stepper {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+
+    span {
+        min-width: 30px;
+        text-align: center;
+        color: var(--text);
+        font:
+            600 15px "Geist Mono",
+            monospace;
+    }
+
+    button {
+        display: flex;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text);
+        font:
+            600 18px Inter,
+            sans-serif;
+        cursor: pointer;
+
+        @include mixins.focus-ring;
+
+        &:last-child {
+            background: var(--brand-strong);
+            color: var(--on-brand);
+        }
+    }
+}
+
+@mixin hero-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-2);
+    font:
+        500 12px "Geist Mono",
+        monospace;
+
+    @include breakpoints.respond-to(tablet) {
+        display: none;
+    }
+}

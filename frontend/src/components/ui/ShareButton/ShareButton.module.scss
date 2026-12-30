@@ -1,14 +1,8 @@
 @use "styles/abstracts" as *;
 
 .share-button {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-2);
-    width: 46px;
-    height: 46px;
-    padding: 0;
+    @include record-action;
+
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface);

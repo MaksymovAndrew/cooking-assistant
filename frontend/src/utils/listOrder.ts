@@ -22,11 +22,6 @@ export const moveBefore = <T>(
     return next;
 };
 
-export const toggleValue = <T>(list: T[], value: T): T[] =>
-    list.includes(value)
-        ? list.filter((entry) => entry !== value)
-        : [...list, value];
-
 // as a moveBefore pair: up puts the item before its neighbour, down the neighbour before it
 export const stepMovePair = <T>(
     list: T[],

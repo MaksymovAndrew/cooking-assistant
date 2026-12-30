@@ -4,32 +4,11 @@
     width: 100%;
     min-height: 110px;
     padding: 11px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    color: var(--text);
-    font:
-        400 16px Inter,
-        sans-serif;
     resize: vertical;
-    transition:
-        border-color var(--dur-fast) var(--ease-out),
-        box-shadow var(--dur-fast) var(--ease-out);
 
-    &::placeholder {
-        color: var(--text-muted);
-    }
-
-    @include input-focus-ring;
-
-    &:disabled {
-        cursor: not-allowed;
-        opacity: 0.6;
-    }
+    @include text-field;
 }
 
 .textarea--error {
-    border-color: var(--danger);
-
-    @include input-focus-ring-invalid;
+    @include text-field-invalid;
 }

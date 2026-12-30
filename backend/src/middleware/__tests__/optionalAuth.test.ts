@@ -1,9 +1,12 @@
-import type { NextFunction, Request, Response } from "express";
+import type { NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
 import { SESSION_TOKEN_TYPE } from "config/security";
 
-import { createSessionAuth } from "middleware/jwtMiddleware";
+import {
+    createSessionAuth,
+    type SessionRequest,
+} from "middleware/jwtMiddleware";
 
 const SESSION_VERSION = 2;
 
@@ -11,11 +14,11 @@ function makeResponse() {
     return {
         status: jest.fn().mockReturnThis(),
         json: jest.fn(),
-    } as unknown as Response;
+    };
 }
 
-function makeRequest(cookies?: Record<string, string>): Request {
-    return { cookies } as unknown as Request;
+function makeRequest(cookies?: Record<string, string>): SessionRequest {
+    return { cookies };
 }
 
 function makeOptionalAuth(currentVersion: number | null = SESSION_VERSION) {

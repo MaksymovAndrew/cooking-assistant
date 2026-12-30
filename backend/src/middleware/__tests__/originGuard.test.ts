@@ -1,4 +1,4 @@
-import { type Request, response } from "express";
+import { response } from "express";
 
 import { ERROR_CODES } from "constants/errorCodes";
 import { ForbiddenError } from "domain/errors/AppError";
@@ -9,8 +9,8 @@ import { TEST_FRONTEND_ORIGIN } from "test/helpers/testConstants";
 
 const FOREIGN_ORIGIN = "https://evil.example";
 
-function makeRequest(method: string, origin?: string): Request {
-    return { method, get: () => origin } as unknown as Request;
+function makeRequest(method: string, origin?: string) {
+    return { method, get: () => origin };
 }
 
 function makeNext() {

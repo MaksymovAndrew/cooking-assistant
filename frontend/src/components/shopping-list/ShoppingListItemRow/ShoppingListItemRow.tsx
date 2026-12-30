@@ -5,18 +5,15 @@ import type { MoveDirection } from "types/reorder";
 import type { ShoppingListItem } from "types/shoppingList";
 
 import { flipTarget } from "hooks/useFlipAnimation";
-import { useLocale } from "hooks/useLocale";
 
 import { TrashMark } from "components/icons";
 import { MoveButtons } from "components/ui/MoveButtons";
 
 import { cx } from "utils/cx";
-import {
-    shoppingListItemName,
-    shoppingListItemQuantity,
-} from "utils/shoppingListItem";
+import { shoppingListItemName } from "utils/shoppingListItem";
 
 import { ShoppingListCheckbox } from "./ShoppingListCheckbox";
+import { ShoppingListItemLabel } from "./ShoppingListItemLabel";
 import styles from "./ShoppingListItemRow.module.scss";
 
 interface ShoppingListItemRowProps {
@@ -40,9 +37,7 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
     isLast,
 }) => {
     const { t } = useTranslation("shoppingList");
-    const locale = useLocale();
     const name = shoppingListItemName(t, item);
-    const quantity = shoppingListItemQuantity(t, locale, item);
     const checkboxId = `shopping-list-item-${item.id}`;
 
     return (
@@ -60,30 +55,11 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                     onToggle(item);
                 }}
             />
-            <label
-                htmlFor={checkboxId}
-                className={styles["shopping-list-item-row__body"]}
-            >
-                <span className={styles["shopping-list-item-row__title"]}>
-                    <span className={styles["shopping-list-item-row__name"]}>
-                        {name}
-                    </span>
-                    {quantity !== null && (
-                        <span
-                            className={
-                                styles["shopping-list-item-row__quantity"]
-                            }
-                        >
-                            {quantity}
-                        </span>
-                    )}
-                </span>
-                {item.note !== null && (
-                    <span className={styles["shopping-list-item-row__note"]}>
-                        {item.note}
-                    </span>
-                )}
-            </label>
+            <ShoppingListItemLabel
+                item={item}
+                name={name}
+                checkboxId={checkboxId}
+            />
             <div className={styles["shopping-list-item-row__actions"]}>
                 {onMove && (
                     <MoveButtons

@@ -5,10 +5,13 @@ import type { Tag } from "types/tag";
 
 import { API_ROUTES } from "api/endpoints";
 
+import { MODAL_TYPE } from "redux/slices/uiSlice";
+
 import { RecipeTagsPanel } from "components/recipes/RecipeTagsPanel";
 
 import {
     makeAxiosError,
+    mockedPatch,
     mockedPost,
     mockedPut,
     mockGetByUrl,
@@ -35,6 +38,16 @@ const setupUser = () => userEvent.setup();
 
 const openEditor = async (user: ReturnType<typeof setupUser>) => {
     await user.click(await screen.findByRole("button", { name: EDIT_LABEL }));
+};
+
+const openRename = async (user: ReturnType<typeof setupUser>) => {
+    await openEditor(user);
+
+    const label = `Rename ${QUICK.name}`;
+
+    await user.click(screen.getByRole("button", { name: label }));
+
+    return screen.getByRole("textbox", { name: label });
 };
 
 describe("RecipeTagsPanel", () => {
@@ -141,5 +154,58 @@ describe("RecipeTagsPanel", () => {
                 "You have no tags yet. Create your first one above.",
             ),
         ).toBeInTheDocument();
+    });
+
+    it("should rename a tag to the trimmed name", async () => {
+        setup();
+        mockedPatch.mockResolvedValue({ data: null });
+
+        const user = setupUser();
+        const field = await openRename(user);
+
+        await user.clear(field);
+        await user.type(field, " Fast {Enter}");
+
+        expect(mockedPatch).toHaveBeenCalledWith(
+            API_ROUTES.tags.byId(QUICK.id),
+            {
+                name: "Fast",
+            },
+        );
+    });
+
+    it.each([
+        ["is left unchanged", "{Enter}"],
+        ["is emptied", "{Control>}a{/Control}{Backspace}{Enter}"],
+        ["is typed but cancelled", "er{Escape}"],
+    ])("should not rename a tag whose name %s", async (_case, keys) => {
+        setup();
+
+        const user = setupUser();
+
+        await user.type(await openRename(user), keys);
+
+        expect(mockedPatch).not.toHaveBeenCalled();
+        expect(
+            screen.getByRole("checkbox", { name: QUICK.name }),
+        ).toBeInTheDocument();
+    });
+
+    it("should ask for confirmation instead of deleting a tag at once", async () => {
+        const { store } = setup();
+        const user = setupUser();
+
+        await openEditor(user);
+        await user.click(
+            screen.getByRole("button", { name: `Delete ${QUICK.name}` }),
+        );
+
+        expect(store.getState().ui.queue).toEqual([
+            expect.objectContaining({
+                type: MODAL_TYPE.deleteTag,
+                tagId: QUICK.id,
+                tagName: QUICK.name,
+            }),
+        ]);
     });
 });

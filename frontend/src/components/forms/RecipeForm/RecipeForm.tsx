@@ -7,15 +7,11 @@ import type { Ingredient } from "types/ingredient";
 import type { RecipeTypeSummary } from "types/recipeType";
 
 import type { useRecipeForm } from "hooks/useRecipeForm";
-import { useUnsavedChangesBlocker } from "hooks/useUnsavedChangesBlocker";
 
-import { ConfirmModal } from "components/modals/ConfirmModal";
-import { Button } from "components/ui/Button";
-import { Link } from "components/ui/Link";
+import { RecordForm } from "components/forms/RecordForm";
 
 import { formatRecipeDuration } from "utils/cookingTimeUtils";
 
-import styles from "./RecipeForm.module.scss";
 import { RecipeFormFields } from "./RecipeFormFields";
 import { RecipeFormIngredientsCard } from "./RecipeFormIngredientsCard";
 
@@ -41,8 +37,6 @@ export const RecipeForm: React.FC<RecipeFormProps> = ({
     onSubmit,
 }) => {
     const { t } = useTranslation("recipes");
-    const blocker = useUnsavedChangesBlocker(form.isDirty, form.isDirtyRef);
-    const { attachForm } = form;
 
     const totalMinutes =
         (Number(form.cookingHours) || 0) * MINUTES_PER_HOUR +
@@ -50,57 +44,37 @@ export const RecipeForm: React.FC<RecipeFormProps> = ({
     const summaryDuration = formatRecipeDuration(t, totalMinutes);
 
     return (
-        <form ref={attachForm} className={styles["recipe-form"]}>
-            <div className={styles["recipe-form__grid"]}>
-                <div className={styles["recipe-form__column"]}>
-                    <RecipeFormFields
-                        form={form}
-                        allTypes={allTypes}
-                        keyPrefix={keyPrefix}
-                        idPrefix={idPrefix}
-                    />
-                </div>
-
-                <div className={styles["recipe-form__column"]}>
-                    <RecipeFormIngredientsCard
-                        form={form}
-                        allIngredients={allIngredients}
-                        keyPrefix={keyPrefix}
-                    />
-                </div>
-            </div>
-
-            <div className={styles["recipe-form__summary-bar"]}>
-                <span className={styles["recipe-form__summary-text"]}>
-                    {t("recipeForm.summary", {
-                        count: form.selectedIngredients.length,
-                        duration: summaryDuration,
-                    })}
-                </span>
-                <div className={styles["recipe-form__summary-actions"]}>
-                    <Link
-                        href={ROUTES.allRecipes}
-                        className={styles["recipe-form__cancel"]}
-                    >
-                        {t("recipeForm.cancel")}
-                    </Link>
-                    <Button type="button" onClick={onSubmit}>
-                        {submitLabel}
-                    </Button>
-                </div>
-            </div>
-
-            {blocker.isBlocked && (
-                <ConfirmModal
-                    title={t("recipeForm.discardTitle")}
-                    message={t("recipeForm.discardMessage")}
-                    confirmLabel={t("recipeForm.discardConfirm")}
-                    cancelLabel={t("recipeForm.discardCancel")}
-                    confirmVariant="primary"
-                    onClose={blocker.reset}
-                    onConfirm={blocker.proceed}
+        <RecordForm
+            form={form}
+            fields={
+                <RecipeFormFields
+                    form={form}
+                    allTypes={allTypes}
+                    keyPrefix={keyPrefix}
+                    idPrefix={idPrefix}
                 />
-            )}
-        </form>
+            }
+            picker={
+                <RecipeFormIngredientsCard
+                    form={form}
+                    allIngredients={allIngredients}
+                    keyPrefix={keyPrefix}
+                />
+            }
+            summary={t("recipeForm.summary", {
+                count: form.selectedIngredients.length,
+                duration: summaryDuration,
+            })}
+            cancelHref={ROUTES.allRecipes}
+            cancelLabel={t("recipeForm.cancel")}
+            submitLabel={submitLabel}
+            onSubmit={onSubmit}
+            discardCopy={{
+                title: t("recipeForm.discardTitle"),
+                message: t("recipeForm.discardMessage"),
+                confirmLabel: t("recipeForm.discardConfirm"),
+                cancelLabel: t("recipeForm.discardCancel"),
+            }}
+        />
     );
 };

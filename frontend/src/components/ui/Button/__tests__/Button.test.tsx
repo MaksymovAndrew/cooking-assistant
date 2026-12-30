@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 
 import { Button } from "components/ui/Button";
 
@@ -37,6 +38,19 @@ describe("Button", () => {
         expect(screen.getByRole("button", { name: LABEL })).toHaveAttribute(
             "type",
             "button",
+        );
+    });
+
+    it.each([
+        ["submits a form", <Button type="submit">{LABEL}</Button>],
+        ["has a click handler", <Button onClick={jest.fn()}>{LABEL}</Button>],
+    ])("should stay disabled before hydration when it %s", (_case, button) => {
+        expect(renderToString(button)).toContain('disabled=""');
+    });
+
+    it("should not wait for hydration when it does nothing itself", () => {
+        expect(renderToString(<Button>{LABEL}</Button>)).not.toContain(
+            'disabled=""',
         );
     });
 });

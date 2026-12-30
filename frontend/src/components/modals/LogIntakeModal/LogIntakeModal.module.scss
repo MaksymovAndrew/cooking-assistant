@@ -24,45 +24,7 @@
     }
 
     &__stepper-control {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        padding: 3px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface-2);
-
-        span {
-            min-width: 30px;
-            text-align: center;
-            color: var(--text);
-            font:
-                600 15px "Geist Mono",
-                monospace;
-        }
-
-        button {
-            display: flex;
-            width: 32px;
-            height: 32px;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 7px;
-            background: transparent;
-            color: var(--text);
-            font:
-                600 18px Inter,
-                sans-serif;
-            cursor: pointer;
-
-            @include focus-ring;
-
-            &:last-child {
-                background: var(--brand-strong);
-                color: var(--on-brand);
-            }
-        }
+        @include portions-stepper;
     }
 
     &__total {

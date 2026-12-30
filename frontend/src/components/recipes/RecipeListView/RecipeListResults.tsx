@@ -1,31 +1,25 @@
 import type React from "react";
-import { useTranslation } from "react-i18next";
 
 import type { RecipeSearchResultItem } from "types/recipe";
 
-import { ErrorState } from "components/ui/ErrorState";
-import { ListLoadMoreFooter } from "components/ui/LoadMore";
+import { RecipeCard } from "components/cards/RecipeCard";
+import type { ListPaging } from "components/ui/ListResults";
+import { ListResults } from "components/ui/ListResults";
+
+import { exceedsCalorieBudget } from "utils/calories";
 
 import { RecipeListEmptyState } from "./RecipeListEmptyState";
-import { RecipeListGrid } from "./RecipeListGrid";
 
-export interface RecipeListResultsProps {
+export interface RecipeListResultsProps extends ListPaging {
     recipes: RecipeSearchResultItem[];
     calorieGoal: number | null;
     calorieRemaining: number | null;
     noRecipes: boolean;
     isPantryEmpty: boolean;
-    error: string | null;
-    onRetry: () => void;
     emptyTitle: string;
     emptyDescription: string;
     hasActiveFilters: boolean;
     mine?: boolean;
-    loadedCount: number;
-    hasNextPage: boolean;
-    isFetchingNextPage: boolean;
-    fetchNextPage: () => void;
-    loadMoreError: string | null;
 }
 
 interface Props extends RecipeListResultsProps {
@@ -40,36 +34,18 @@ export const RecipeListResults: React.FC<Props> = ({
     calorieRemaining,
     noRecipes,
     isPantryEmpty,
-    error,
-    onRetry,
     emptyTitle,
     emptyDescription,
     hasActiveFilters,
     mine = false,
-    total,
-    loadedCount,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-    loadMoreError,
     searchQuery,
     clearFilters,
-}) => {
-    const { t } = useTranslation();
-
-    if (error) {
-        return (
-            <ErrorState
-                title={t("errorState.title")}
-                description={error}
-                onRetry={onRetry}
-                retryLabel={t("errorState.retry")}
-            />
-        );
-    }
-
-    if (noRecipes) {
-        return (
+    ...paging
+}) => (
+    <ListResults
+        {...paging}
+        isEmpty={noRecipes}
+        emptyState={
             <RecipeListEmptyState
                 hasActiveFilters={hasActiveFilters}
                 isPantryEmpty={isPantryEmpty}
@@ -78,25 +54,19 @@ export const RecipeListResults: React.FC<Props> = ({
                 searchQuery={searchQuery}
                 clearFilters={clearFilters}
             />
-        );
-    }
-
-    return (
-        <>
-            <RecipeListGrid
-                recipes={recipes}
-                calorieGoal={calorieGoal}
-                calorieRemaining={calorieRemaining}
-                mine={mine}
+        }
+    >
+        {recipes.map((recipe) => (
+            <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                mine={mine || recipe.isOwner}
+                exceedsBudget={exceedsCalorieBudget(
+                    recipe.calories_per_portion,
+                    calorieGoal,
+                    calorieRemaining,
+                )}
             />
-            <ListLoadMoreFooter
-                total={total}
-                loadedCount={loadedCount}
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                fetchNextPage={fetchNextPage}
-                loadMoreError={loadMoreError}
-            />
-        </>
-    );
-};
+        ))}
+    </ListResults>
+);

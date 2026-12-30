@@ -1,1 +1,0 @@
-export { MenuCategorySelect } from "./MenuCategorySelect";

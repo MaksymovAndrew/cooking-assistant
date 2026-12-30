@@ -18,10 +18,10 @@ import { StarRatingInput } from "components/ui/StarRatingInput";
 import { formatKcal } from "utils/calories";
 import { formatDuration } from "utils/cookingTimeUtils";
 import { formatFullDate } from "utils/dateUtils";
-import { mediaSrcSet, mediaUrl } from "utils/mediaUrl";
 import { menuCategoryName } from "utils/referenceLabels";
 
 import styles from "./MenuHero.module.scss";
+import { MenuHeroCover } from "./MenuHeroCover";
 
 interface MenuHeroProps {
     menu: MenuDetails["menu"];
@@ -32,10 +32,6 @@ interface MenuHeroProps {
 }
 
 const RATING_ICON_SIZE = 13;
-// 16:9, full page width up to 1280px less its gutters
-const COVER_WIDTH = 1200;
-const COVER_HEIGHT = 675;
-const COVER_SIZES = "(min-width: 1280px) 1248px, 100vw";
 
 export const MenuHero: React.FC<MenuHeroProps> = ({
     menu,
@@ -58,25 +54,13 @@ export const MenuHero: React.FC<MenuHeroProps> = ({
                   count: formatKcal(Math.round(caloriesPerPortion), locale),
               });
 
-    const coverSrc = mediaUrl(menu.photo_key, "hero");
     const rating = useRatingControl(RATING_TARGET.menu, menu.id, menu);
     // isFavourite is null only for a guest
     const canRate = menu.isFavourite !== null && !menu.isOwner;
 
     return (
         <div className={styles["menu-hero"]}>
-            {coverSrc && (
-                <img
-                    className={styles["menu-hero__cover"]}
-                    src={coverSrc}
-                    srcSet={mediaSrcSet(menu.photo_key) ?? undefined}
-                    sizes={COVER_SIZES}
-                    width={COVER_WIDTH}
-                    height={COVER_HEIGHT}
-                    alt={menu.title}
-                    fetchPriority="high"
-                />
-            )}
+            <MenuHeroCover photoKey={menu.photo_key} title={menu.title} />
             <div className={styles["menu-hero__header"]}>
                 <div className={styles["menu-hero__title-row"]}>
                     <h1

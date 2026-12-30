@@ -8,11 +8,13 @@ import type { useMenuForm } from "hooks/useMenuForm";
 
 import { ContentLanguageSelect } from "components/forms/ContentLanguageSelect";
 import { FormPhotoCard } from "components/forms/FormPhotoCard";
-import { MenuCategorySelect } from "components/menu/MenuCategorySelect";
+import { ReferenceSelect } from "components/forms/ReferenceSelect";
 import { FormCard } from "components/ui/FormCard";
 import { FormField } from "components/ui/FormField";
 import { Textarea } from "components/ui/Textarea";
 import { TextInput } from "components/ui/TextInput";
+
+import { menuCategoryName } from "utils/referenceLabels";
 
 import styles from "./MenuForm.module.scss";
 
@@ -58,11 +60,14 @@ export const MenuFormFields: React.FC<MenuFormFieldsProps> = ({
 
             <FormCard>
                 <div className={styles["menu-form__pair-row"]}>
-                    <MenuCategorySelect
+                    <ReferenceSelect
                         id={`${idPrefix}-category`}
                         label={t(`${keyPrefix}.categoryLabel`)}
                         placeholder={t(`${keyPrefix}.categoryPlaceholder`)}
-                        categories={categories}
+                        options={categories.map((category) => ({
+                            id: category.menu_category_id,
+                            name: menuCategoryName(t, category.category_name),
+                        }))}
                         value={form.selectedCategory}
                         error={form.errors.categoryError}
                         onChange={form.setSelectedCategory}

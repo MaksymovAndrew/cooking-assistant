@@ -1,30 +1,7 @@
 @use "styles/abstracts" as *;
 
 .kcal-stat-card {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-    padding: 13px var(--s-4);
-
-    @include card-surface;
-
-    // the label gets the card's full width under the icon and number
-    @include respond-to(desktop) {
-        display: grid;
-        grid-template-areas:
-            "icon value"
-            "label label";
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
-        gap: var(--s-2) var(--s-3);
-        padding: var(--s-4) var(--s-5);
-    }
-
-    &__text {
-        @include respond-to(desktop) {
-            display: contents;
-        }
-    }
+    @include stat-card;
 
     &__ring {
         display: none;
@@ -57,20 +34,7 @@
     }
 
     &__value {
-        display: block;
-        color: var(--text);
-        font:
-            700 24px/1 "Geist Mono",
-            monospace;
-
-        @include respond-to(tablet) {
-            font-size: 26px;
-        }
-
-        @include respond-to(desktop) {
-            grid-area: value;
-            font-size: 30px;
-        }
+        @include stat-card-value;
     }
 
     &__label {

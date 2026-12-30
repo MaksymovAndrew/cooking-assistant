@@ -5,13 +5,16 @@ import type { MenuStatistics } from "types/stats";
 
 import { MenuCategoryChart } from "components/stats/MenuCategoryChart";
 import { StatBarList } from "components/stats/StatBarList";
-import { StatCard } from "components/stats/StatCard";
+import {
+    StatsCard,
+    StatsCardGrid,
+    StatsSection,
+} from "components/stats/StatsSection";
 
 import { formatCompactDuration } from "utils/cookingTimeUtils";
 import { menuCategoryName } from "utils/referenceLabels";
 
 import { MenuExtremesCards } from "./MenuExtremesCards";
-import styles from "./MenuStatsSection.module.scss";
 import { MenuStatsTiles } from "./MenuStatsTiles";
 
 export const MenuStatsSection: React.FC<{ stats: MenuStatistics }> = ({
@@ -23,32 +26,22 @@ export const MenuStatsSection: React.FC<{ stats: MenuStatistics }> = ({
         formatCompactDuration(t, totalMinutes);
 
     return (
-        <section className={styles["menu-stats-section"]}>
-            <h2 className={styles["menu-stats-section__heading"]}>
-                {t("statsPage.menuSectionHeading")}
-            </h2>
-
+        <StatsSection heading={t("statsPage.menuSectionHeading")}>
             <MenuStatsTiles stats={stats} formatTime={formatCompactTime} />
 
-            <div className={styles["menu-stats-section__grid"]}>
-                <StatCard>
-                    <h3 className={styles["menu-stats-section__card-title"]}>
-                        {t("statsPage.menuCategoriesHeading")}
-                    </h3>
-                    <p className={styles["menu-stats-section__card-subtitle"]}>
-                        {t("statsPage.menuCategoriesSubtitle", {
-                            count: stats.menusCount,
-                        })}
-                    </p>
+            <StatsCardGrid>
+                <StatsCard
+                    title={t("statsPage.menuCategoriesHeading")}
+                    subtitle={t("statsPage.menuCategoriesSubtitle", {
+                        count: stats.menusCount,
+                    })}
+                >
                     <MenuCategoryChart categories={stats.menuCountByCategory} />
-                </StatCard>
-                <StatCard>
-                    <h3 className={styles["menu-stats-section__card-title"]}>
-                        {t("statsPage.avgTimeByCategoryHeading")}
-                    </h3>
-                    <p className={styles["menu-stats-section__card-subtitle"]}>
-                        {t("statsPage.avgTimeByCategorySubtitle")}
-                    </p>
+                </StatsCard>
+                <StatsCard
+                    title={t("statsPage.avgTimeByCategoryHeading")}
+                    subtitle={t("statsPage.avgTimeByCategorySubtitle")}
+                >
                     <StatBarList
                         items={stats.averageTotalTimeByCategory.map(
                             (entry) => ({
@@ -60,10 +53,10 @@ export const MenuStatsSection: React.FC<{ stats: MenuStatistics }> = ({
                             }),
                         )}
                     />
-                </StatCard>
-            </div>
+                </StatsCard>
+            </StatsCardGrid>
 
             <MenuExtremesCards stats={stats} formatTime={formatCompactTime} />
-        </section>
+        </StatsSection>
     );
 };

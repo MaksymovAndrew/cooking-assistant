@@ -21,6 +21,7 @@ test.beforeAll(async ({ browser }) => {
     ({ recipeId } = await createRecipeViaForm(page, {
         title: `Original recipe title ${runId}`,
         description: "Created by core-flows e2e.",
+        steps: ["Peel the potatoes.", "Serve.", "Boil them."],
         ingredient: "Potato",
         cookingHours: "0",
         cookingMinutes: "20",
@@ -54,6 +55,29 @@ test("should edit the recipe and see the new title on its details page", async (
     await expect(
         page.getByRole("heading", { name: `Updated recipe title ${runId}` }),
     ).toBeVisible();
+});
+
+test("should move a step, remove another and see the result on the details page", async () => {
+    const steps = page.getByRole("main").getByRole("listitem");
+
+    await page.goto(`/recipe/${recipeId}`);
+    await expect(steps.filter({ hasText: "Peel the potatoes." })).toBeVisible();
+
+    await page.goto(`/change-recipe/${recipeId}`);
+    await expect(page.getByRole("textbox", { name: "Step 3" })).toHaveValue(
+        "Boil them.",
+    );
+    await page.getByRole("button", { name: "Move Step 3 up" }).click();
+    await page.getByRole("button", { name: "Remove Step 1" }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(/\/all-recipes$/);
+
+    await page.goto(`/recipe/${recipeId}`);
+    await expect(page.getByText("Created by core-flows e2e.")).toBeVisible();
+    await expect(steps.filter({ hasText: /Boil|Serve|Peel/ })).toHaveText([
+        /Boil them\.$/,
+        /Serve\.$/,
+    ]);
 });
 
 test("should edit the menu and see the new title on its details page", async () => {

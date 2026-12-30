@@ -1,29 +1,20 @@
 import type React from "react";
-import { useTranslation } from "react-i18next";
 
 import type { Menu } from "types/menu";
 
 import { MenuCard } from "components/menu/MenuCard";
-import { ErrorState } from "components/ui/ErrorState";
-import { ListLoadMoreFooter } from "components/ui/LoadMore";
+import type { ListPaging } from "components/ui/ListResults";
+import { ListResults } from "components/ui/ListResults";
 
 import { MenuListEmptyState } from "./MenuListEmptyState";
-import styles from "./MenuListView.module.scss";
 
-export interface MenuListResultsProps {
+export interface MenuListResultsProps extends ListPaging {
     menus: Menu[];
     noMenus: boolean;
-    error: string | null;
-    onRetry: () => void;
     emptyTitle: string;
     emptyDescription: string;
     hasActiveFilters: boolean;
     mine?: boolean;
-    loadedCount: number;
-    hasNextPage: boolean;
-    isFetchingNextPage: boolean;
-    fetchNextPage: () => void;
-    loadMoreError: string | null;
 }
 
 interface Props extends MenuListResultsProps {
@@ -35,36 +26,18 @@ interface Props extends MenuListResultsProps {
 export const MenuListResults: React.FC<Props> = ({
     menus,
     noMenus,
-    error,
-    onRetry,
     emptyTitle,
     emptyDescription,
     hasActiveFilters,
     mine = false,
-    total,
-    loadedCount,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-    loadMoreError,
     searchQuery,
     clearFilters,
-}) => {
-    const { t } = useTranslation();
-
-    if (error) {
-        return (
-            <ErrorState
-                title={t("errorState.title")}
-                description={error}
-                onRetry={onRetry}
-                retryLabel={t("errorState.retry")}
-            />
-        );
-    }
-
-    if (noMenus) {
-        return (
+    ...paging
+}) => (
+    <ListResults
+        {...paging}
+        isEmpty={noMenus}
+        emptyState={
             <MenuListEmptyState
                 hasActiveFilters={hasActiveFilters}
                 emptyTitle={emptyTitle}
@@ -72,28 +45,14 @@ export const MenuListResults: React.FC<Props> = ({
                 searchQuery={searchQuery}
                 clearFilters={clearFilters}
             />
-        );
-    }
-
-    return (
-        <>
-            <div className={styles["menu-list-view__grid"]}>
-                {menus.map((menu) => (
-                    <MenuCard
-                        key={menu.id}
-                        menu={menu}
-                        mine={mine || Boolean(menu.isOwner)}
-                    />
-                ))}
-            </div>
-            <ListLoadMoreFooter
-                total={total}
-                loadedCount={loadedCount}
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-                fetchNextPage={fetchNextPage}
-                loadMoreError={loadMoreError}
+        }
+    >
+        {menus.map((menu) => (
+            <MenuCard
+                key={menu.id}
+                menu={menu}
+                mine={mine || Boolean(menu.isOwner)}
             />
-        </>
-    );
-};
+        ))}
+    </ListResults>
+);

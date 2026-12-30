@@ -2,8 +2,6 @@ import type React from "react";
 
 import type { Locale } from "constants/locales";
 
-import { Link } from "components/ui/Link";
-
 import { cx } from "utils/cx";
 
 import styles from "./ContentCard.module.scss";
@@ -16,6 +14,7 @@ import type {
 } from "./ContentCard.types";
 import { ContentCardBody } from "./ContentCardBody";
 import { ContentCardImage, ContentCardRowHeader } from "./ContentCardHeader";
+import { ContentCardTitle } from "./ContentCardTitle";
 
 export type {
     ContentCardFavouriteState,
@@ -93,11 +92,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                         favourite={favourite}
                     />
                 )}
-                <h3 className={styles["content-card__title"]} title={title}>
-                    <Link href={href} className={styles["content-card__link"]}>
-                        {title}
-                    </Link>
-                </h3>
+                <ContentCardTitle title={title} href={href} mine={mine} />
                 <ContentCardBody
                     isRow={isRow}
                     badge={badge}

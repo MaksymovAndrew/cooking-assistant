@@ -78,7 +78,7 @@ describe("SelectedIngredientsList", () => {
         expect(onRemove).toHaveBeenCalledWith(INGREDIENTS[0].id);
     });
 
-    it("should move an ingredient down by landing the next one before it", async () => {
+    it("should move an ingredient down into the next one's place", async () => {
         const onReorder = jest.fn();
 
         render(
@@ -94,10 +94,10 @@ describe("SelectedIngredientsList", () => {
             screen.getByRole("button", { name: "Move Potato down" }),
         );
 
-        expect(onReorder).toHaveBeenCalledWith(2, 1);
+        expect(onReorder).toHaveBeenCalledWith(1, 2);
     });
 
-    it("should move an ingredient up by landing it before the previous one", async () => {
+    it("should move an ingredient up into the previous one's place", async () => {
         const onReorder = jest.fn();
 
         render(

@@ -33,7 +33,7 @@ describe("PhotoField", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Add a photo or drag one here",
+                name: /Add a photo\s*or drag one here/,
             }),
         ).toBeInTheDocument();
         expect(

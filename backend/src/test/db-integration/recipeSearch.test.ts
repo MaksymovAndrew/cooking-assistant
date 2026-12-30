@@ -63,7 +63,8 @@ describe("PgRecipeRepository search (real Postgres)", () => {
     ): Promise<number> {
         const recipe = Recipe.forCreation({
             title,
-            content: "Search fixture.",
+            description: null,
+            steps: ["Search fixture."],
             language,
             person_id: ownerId,
             type_id: typeId,
@@ -414,7 +415,8 @@ describe("PgRecipeRepository search (real Postgres)", () => {
 
         const otherRecipe = Recipe.forCreation({
             title: "Someone else's recipe",
-            content: "Not visible in searchByPerson.",
+            description: null,
+            steps: ["Not visible in searchByPerson."],
             language: "en",
             person_id: otherPersonId,
             cooking_time: 10,
@@ -469,7 +471,8 @@ describe("PgRecipeRepository search (real Postgres)", () => {
         const ingredient = await createNamedIngredient();
         const recipe = Recipe.forCreation({
             title: "Needs half a kilo recipe",
-            content: "Quantity fixture.",
+            description: null,
+            steps: ["Quantity fixture."],
             language: "en",
             person_id: ownerId,
             cooking_time: 10,

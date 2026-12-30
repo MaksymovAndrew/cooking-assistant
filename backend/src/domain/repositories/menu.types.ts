@@ -19,7 +19,6 @@ export interface MenuDetailRow extends RecordRating {
 export interface MenuRecipeRow extends Omit<RecordRating, "myRating"> {
     recipe_id: number;
     title: string;
-    content: string;
     language: Locale;
     type_id: number | null;
     creation_date: Date;

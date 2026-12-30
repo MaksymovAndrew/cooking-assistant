@@ -53,7 +53,8 @@ describe("PgCalorieRepository (real Postgres)", () => {
         );
         const recipe = Recipe.forCreation({
             title: "Soup",
-            content: "Simmer.",
+            description: null,
+            steps: ["Simmer."],
             language: "en",
             person_id: personId,
             ingredients: [
@@ -80,7 +81,8 @@ describe("PgCalorieRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId, [], 10);
         const updated = Recipe.forUpdate({
             title: "Soup",
-            content: "Simmer, seasoned.",
+            description: null,
+            steps: ["Simmer, seasoned."],
             language: "en",
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
             calories_override: 500,
@@ -124,7 +126,8 @@ describe("PgCalorieRepository (real Postgres)", () => {
         const unknownIngredientId = await createIngredient(pool, unitId);
         const unknownRecipe = Recipe.forCreation({
             title: "Mystery dish",
-            content: "No calorie data on this ingredient.",
+            description: null,
+            steps: ["No calorie data on this ingredient."],
             language: "en",
             person_id: personId,
             ingredients: [

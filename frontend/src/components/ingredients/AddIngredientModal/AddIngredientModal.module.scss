@@ -17,19 +17,11 @@
     }
 
     &__results {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        list-style: none;
-        padding-inline-start: 0;
+        @include picker-list;
     }
 
     &__empty {
-        padding: var(--s-3) var(--s-4);
-        color: var(--text-muted);
-        font:
-            400 13px Inter,
-            sans-serif;
+        @include picker-empty;
     }
 
     &__selected {

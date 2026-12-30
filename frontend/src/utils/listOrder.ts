@@ -1,7 +1,7 @@
 import type { MoveDirection } from "types/reorder";
 
-// the item at fromIndex lands right before the one at toIndex
-export const moveBefore = <T>(
+// the item at fromIndex takes the place of the one at toIndex, so a drop on the last row lands last
+export const moveTo = <T>(
     list: T[],
     fromIndex: number,
     toIndex: number,
@@ -14,20 +14,13 @@ export const moveBefore = <T>(
 
     const next = [...list];
     const [moved] = next.splice(fromIndex, 1);
-    // the removal shifts later indexes left, so a forward move inserts one slot earlier
-    const insertAt = fromIndex < toIndex ? toIndex - 1 : toIndex;
 
-    next.splice(insertAt, 0, moved);
+    next.splice(toIndex, 0, moved);
 
     return next;
 };
 
-export const toggleValue = <T>(list: T[], value: T): T[] =>
-    list.includes(value)
-        ? list.filter((entry) => entry !== value)
-        : [...list, value];
-
-// as a moveBefore pair: up puts the item before its neighbour, down the neighbour before it
+// a one-place move as a moveTo pair: the item and the neighbour whose place it takes
 export const stepMovePair = <T>(
     list: T[],
     item: T,
@@ -42,5 +35,5 @@ export const stepMovePair = <T>(
         return null;
     }
 
-    return direction === -1 ? [item, list[neighbour]] : [list[neighbour], item];
+    return [item, list[neighbour]];
 };

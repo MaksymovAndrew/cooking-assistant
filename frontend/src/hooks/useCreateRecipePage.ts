@@ -32,7 +32,7 @@ export const useCreateRecipePage = () => {
         if (
             !form.validateCreate({
                 errorTitle: t("createRecipePage.errorTitle"),
-                errorDescription: t("createRecipePage.errorDescription"),
+                errorSteps: t("recipeForm.errorSteps"),
                 errorIngredients: t("createRecipePage.errorIngredients"),
                 errorType: t("createRecipePage.errorType"),
                 errorCookingTimeFormat: t(

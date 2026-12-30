@@ -4,32 +4,22 @@
     width: 100%;
     min-height: 110px;
     padding: 11px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    color: var(--text);
-    font:
-        400 16px Inter,
-        sans-serif;
     resize: vertical;
-    transition:
-        border-color var(--dur-fast) var(--ease-out),
-        box-shadow var(--dur-fast) var(--ease-out);
 
-    &::placeholder {
-        color: var(--text-muted);
-    }
+    @include text-field;
+}
 
-    @include input-focus-ring;
+.textarea--auto-grow {
+    min-height: 44px;
 
-    &:disabled {
-        cursor: not-allowed;
-        opacity: 0.6;
+    // a browser without it keeps the resize handle, so no text is out of reach
+    @supports (field-sizing: content) {
+        field-sizing: content;
+        overflow: hidden;
+        resize: none;
     }
 }
 
 .textarea--error {
-    border-color: var(--danger);
-
-    @include input-focus-ring-invalid;
+    @include text-field-invalid;
 }

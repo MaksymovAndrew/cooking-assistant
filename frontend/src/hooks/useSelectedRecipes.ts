@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 import type { RecipeListItem } from "types/recipe";
 
-import { moveBefore } from "utils/listOrder";
+import { moveTo } from "utils/listOrder";
 import { toRecipeListItem } from "utils/menuFormRecipes";
 
 export const useSelectedRecipes = () => {
@@ -29,7 +29,7 @@ export const useSelectedRecipes = () => {
             setSelectedRecipes((prev) => {
                 const ids = prev.map((recipe) => recipe.id);
 
-                return moveBefore(prev, ids.indexOf(fromId), ids.indexOf(toId));
+                return moveTo(prev, ids.indexOf(fromId), ids.indexOf(toId));
             });
         },
         [],

@@ -1,4 +1,4 @@
-import { KeyRound, Mail, MonitorSmartphone, User } from "lucide-react";
+import { KeyRound, MonitorSmartphone, User } from "lucide-react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,29 +9,22 @@ import { DeleteAccountButton } from "components/settings/DeleteAccountButton";
 import { SettingsRow } from "components/settings/SettingsRow";
 import { SettingsSection } from "components/settings/SettingsSection";
 import { Button } from "components/ui/Button";
-import { Chip } from "components/ui/Chip";
 import { LinkButton } from "components/ui/LinkButton";
 
-import styles from "./AccountSection.module.scss";
+import type { AccountEmailRowProps } from "./AccountEmailRow";
+import { AccountEmailRow } from "./AccountEmailRow";
 
-interface AccountSectionProps {
-    email: string;
-    emailVerified: boolean;
-    onResendVerification: () => void;
-    isResendDisabled: boolean;
+interface AccountSectionProps extends AccountEmailRowProps {
     onChangePassword: () => void;
     onSignOutEverywhere: () => void;
     onDeleteAccount: () => void;
 }
 
 export const AccountSection: React.FC<AccountSectionProps> = ({
-    email,
-    emailVerified,
-    onResendVerification,
-    isResendDisabled,
     onChangePassword,
     onSignOutEverywhere,
     onDeleteAccount,
+    ...emailRow
 }) => {
     const { t } = useTranslation("settings");
 
@@ -46,34 +39,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({
                     {t("accountSection.openProfileButton")}
                 </LinkButton>
             </SettingsRow>
-            <SettingsRow
-                icon={Mail}
-                title={t("accountSection.emailTitle")}
-                value={email}
-            >
-                <div className={styles["account-section__email-controls"]}>
-                    {emailVerified ? (
-                        <Chip variant="success">
-                            {t("accountSection.verifiedBadge")}
-                        </Chip>
-                    ) : (
-                        <>
-                            <Chip variant="warning">
-                                {t("accountSection.unverifiedBadge")}
-                            </Chip>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                onClick={onResendVerification}
-                                disabled={isResendDisabled}
-                            >
-                                {t("accountSection.sendEmailButton")}
-                            </Button>
-                        </>
-                    )}
-                </div>
-            </SettingsRow>
+            <AccountEmailRow {...emailRow} />
             <SettingsRow
                 icon={KeyRound}
                 title={t("accountSection.changePasswordTitle")}

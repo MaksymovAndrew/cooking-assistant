@@ -1,0 +1,128 @@
+@use "styles/abstracts" as *;
+
+.recipe-form-steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    // a phone gives the field a line of its own, with the number and the controls above it
+    &__row {
+        display: grid;
+        grid-template-areas:
+            "number controls"
+            "field field";
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: var(--s-1) var(--s-2);
+
+        @include respond-to(tablet) {
+            grid-template-areas: "number field controls";
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: start;
+        }
+    }
+
+    &__row--only {
+        gap: var(--s-2);
+
+        @include respond-to(tablet) {
+            grid-template-areas: "number field";
+            grid-template-columns: auto minmax(0, 1fr);
+        }
+    }
+
+    &__number {
+        display: flex;
+        grid-area: number;
+        align-items: center;
+        gap: var(--s-2);
+
+        @include respond-to(tablet) {
+            height: 44px;
+        }
+    }
+
+    &__grip {
+        display: none;
+        color: var(--text-muted);
+        cursor: grab;
+
+        @include respond-to(tablet) {
+            display: flex;
+            align-items: center;
+            align-self: stretch;
+        }
+    }
+
+    &__field {
+        display: grid;
+        grid-area: field;
+        gap: var(--s-1);
+        min-width: 0;
+    }
+
+    &__counter {
+        justify-self: end;
+        color: var(--text-muted);
+        font:
+            500 12px "Geist Mono",
+            monospace;
+    }
+
+    &__counter--full {
+        color: var(--danger);
+    }
+
+    &__controls {
+        display: flex;
+        grid-area: controls;
+        align-items: center;
+        justify-self: end;
+
+        @include respond-to(tablet) {
+            height: 44px;
+        }
+    }
+
+    &__remove {
+        @include focus-ring;
+
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: var(--r-sm);
+        background: none;
+        color: var(--text-muted);
+        cursor: pointer;
+
+        @include respond-to(tablet) {
+            width: 32px;
+            height: 32px;
+        }
+
+        @include on-hover {
+            background: var(--surface-2);
+            color: var(--danger);
+        }
+    }
+
+    &__add {
+        width: 100%;
+        margin-top: var(--s-3);
+    }
+
+    &__limit {
+        margin: var(--s-2) 0 0;
+        color: var(--text-muted);
+        font:
+            400 13px/1.5 Inter,
+            sans-serif;
+    }
+}

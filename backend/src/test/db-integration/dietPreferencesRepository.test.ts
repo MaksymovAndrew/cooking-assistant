@@ -48,7 +48,8 @@ describe("PgDietPreferencesRepository (real Postgres)", () => {
     ): Promise<number> {
         const recipe = Recipe.forCreation({
             title,
-            content: "Diet fixture.",
+            description: null,
+            steps: ["Diet fixture."],
             language: "en",
             person_id: ownerId,
             ingredients: ingredientIds.map((id) => ({

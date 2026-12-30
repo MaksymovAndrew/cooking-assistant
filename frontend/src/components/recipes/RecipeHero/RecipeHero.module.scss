@@ -56,17 +56,7 @@
     }
 
     &__rating-inline {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        color: var(--text-2);
-        font:
-            500 12px "Geist Mono",
-            monospace;
-
-        @include respond-to(tablet) {
-            display: none;
-        }
+        @include hero-rating;
     }
 
     &__title {

@@ -7,6 +7,7 @@ import type {
 import type { RecipeFormInitialValues } from "types/recipeForm";
 
 import { splitCookingTime } from "utils/cookingTimeUtils";
+import { filledStepTexts, toFormSteps } from "utils/recipeSteps";
 
 export const recipeToFormValues = (
     recipe: RecipeDetails,
@@ -15,7 +16,8 @@ export const recipeToFormValues = (
 
     return {
         title: recipe.title,
-        content: recipe.content,
+        description: recipe.description ?? "",
+        steps: toFormSteps(recipe.steps),
         language: recipe.language,
         cookingHours: String(hours),
         cookingMinutes: String(minutes),
@@ -40,7 +42,8 @@ type RecipeFormFields = Omit<RecipeFormInitialValues, "photoKey">;
 
 const recipeRequestFields = (values: RecipeFormFields) => ({
     title: values.title,
-    content: values.content,
+    description: values.description.trim() || null,
+    steps: filledStepTexts(values.steps),
     language: values.language,
     type_id: values.selectedTypeId,
     cooking_time:

@@ -1,0 +1,28 @@
+@use "styles/abstracts" as *;
+
+.list-page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--s-6) var(--s-4);
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--s-4);
+        margin-bottom: var(--s-5);
+    }
+
+    &__heading {
+        @include page-heading;
+    }
+
+    &__subtitle {
+        margin: 0;
+        color: var(--text-muted);
+        font:
+            400 14px Inter,
+            sans-serif;
+    }
+}

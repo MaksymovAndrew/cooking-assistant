@@ -12,12 +12,7 @@
     }
 
     &__label {
-        color: var(--text-muted);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        font:
-            500 13px "Geist Mono",
-            monospace;
+        @include section-label;
     }
 
     &__edit {

@@ -1,9 +1,8 @@
 import {
-    barHeightPercent,
+    barShare,
     dayTone,
     formatHistoryDay,
     formatWeekday,
-    goalLinePercent,
     historyMaxValue,
     parseDateKey,
 } from "utils/calorieHistory";
@@ -50,19 +49,10 @@ describe("historyMaxValue", () => {
     });
 });
 
-describe("barHeightPercent", () => {
-    it("should scale the day against the chart maximum", () => {
-        expect(barHeightPercent(500, 2000)).toBe(25);
-    });
-});
-
-describe("goalLinePercent", () => {
-    it("should place the goal line against the chart maximum", () => {
-        expect(goalLinePercent(1000, 2000)).toBe(50);
-    });
-
-    it("should cap the goal line at the top of the chart", () => {
-        expect(goalLinePercent(3000, 2000)).toBe(100);
+describe("barShare", () => {
+    it("should scale a value against the chart maximum", () => {
+        expect(barShare(500, 2000)).toBe(0.25);
+        expect(barShare(2000, 2000)).toBe(1);
     });
 });
 

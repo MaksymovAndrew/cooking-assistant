@@ -5,7 +5,8 @@
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: var(--s-3);
+        flex-wrap: wrap;
+        gap: var(--s-1) var(--s-3);
         margin-bottom: var(--s-2);
     }
 

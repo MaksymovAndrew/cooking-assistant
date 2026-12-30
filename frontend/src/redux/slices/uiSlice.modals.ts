@@ -1,7 +1,10 @@
 import type { ThemeChoice } from "redux/slices/themeSlice";
 
 import type { AccountModalInput } from "./uiSlice.modals.account";
-import type { CookedItModalInput } from "./uiSlice.modals.cooking";
+import type {
+    CookedItModalInput,
+    CookIngredientsModalInput,
+} from "./uiSlice.modals.cooking";
 import type { PantryModalInput } from "./uiSlice.modals.pantry";
 
 export const MODAL_TYPE = {
@@ -21,6 +24,7 @@ export const MODAL_TYPE = {
     restockIngredient: "restockIngredient",
     deleteTag: "deleteTag",
     cookedIt: "cookedIt",
+    cookIngredients: "cookIngredients",
     addIngredient: "addIngredient",
     editProfile: "editProfile",
     changePassword: "changePassword",
@@ -100,6 +104,7 @@ export type ModalInput =
     | OfflineModalInput
     | DeleteTagModalInput
     | CookedItModalInput
+    | CookIngredientsModalInput
     | PantryModalInput
     | AccountModalInput;
 

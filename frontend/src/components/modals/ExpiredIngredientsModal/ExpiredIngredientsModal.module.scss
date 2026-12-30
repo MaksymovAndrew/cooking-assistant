@@ -13,14 +13,9 @@
     }
 
     &__actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--s-2);
-        margin-top: var(--s-4);
+        @include paired-buttons(var(--s-2));
 
-        > * {
-            flex: 1 1 auto;
-        }
+        margin-top: var(--s-4);
     }
 
     &__list {

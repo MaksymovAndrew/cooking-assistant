@@ -5,12 +5,11 @@ import type { RecipeStatistics } from "types/stats";
 
 import { useLocale } from "hooks/useLocale";
 
+import { StatsTiles } from "components/stats/StatsSection";
 import { StatTile } from "components/stats/StatTile";
 
 import { formatKcal } from "utils/calories";
 import { recipeTypeName } from "utils/referenceLabels";
-
-import styles from "./RecipeStatsSection.module.scss";
 
 interface RecipeStatsTilesProps {
     stats: RecipeStatistics;
@@ -29,7 +28,7 @@ export const RecipeStatsTiles: React.FC<RecipeStatsTilesProps> = ({
     const locale = useLocale();
 
     return (
-        <div className={styles["recipe-stats-section__tiles"]}>
+        <StatsTiles>
             <StatTile
                 label={t("statsPage.totalRecipesTile")}
                 value={stats.recipesCount}
@@ -80,6 +79,6 @@ export const RecipeStatsTiles: React.FC<RecipeStatsTilesProps> = ({
                 }
                 caption={t("statsPage.perRecipeCaption")}
             />
-        </div>
+        </StatsTiles>
     );
 };

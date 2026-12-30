@@ -2,20 +2,11 @@
 
 .confirm-modal {
     &__heading {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--s-4);
+        @include dialog-heading;
     }
 
     &__icon {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 54px;
-        height: 54px;
-        border-radius: 50%;
+        @include dialog-icon;
     }
 
     &__icon--danger {
@@ -29,12 +20,7 @@
     }
 
     &__message {
-        margin: var(--s-4) 0 0;
-        color: var(--text-2);
-        text-align: center;
-        font:
-            400 14px/1.5 Inter,
-            sans-serif;
+        @include dialog-message;
     }
 
     &__error {

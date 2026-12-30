@@ -1,1 +1,0 @@
-export { RecipeDescriptionPanel } from "./RecipeDescriptionPanel";

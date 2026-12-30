@@ -1,0 +1,254 @@
+@use "styles/abstracts" as *;
+
+// its own full-height frame: only the step scrolls, so the buttons never leave the screen
+.cook-mode {
+    display: grid;
+    grid-template:
+        "header" auto "progress" auto "body" minmax(0, 1fr)
+        "controls" auto / minmax(0, 1fr);
+    max-width: 1280px;
+    height: 100vh;
+    height: 100dvh;
+    margin-inline: auto;
+    background: var(--bg);
+    color: var(--text);
+
+    // the sides show only on a screen wider than the frame
+    box-shadow: 0 0 0 1px var(--border);
+
+    @include respond-to(tablet) {
+        grid-template:
+            "header header" auto
+            "progress ingredients" auto
+            "body ingredients" minmax(0, 1fr)
+            "controls ingredients" auto / minmax(0, 1fr) minmax(280px, 360px);
+    }
+
+    @include respond-to-short-landscape {
+        grid-template:
+            "header header" auto
+            "progress controls" auto
+            "body controls" minmax(0, 1fr) / minmax(0, 1fr) auto;
+    }
+
+    &__header {
+        display: flex;
+        grid-area: header;
+        align-items: center;
+        gap: var(--s-2);
+        padding: var(--s-2) var(--s-3);
+        border-bottom: 1px solid var(--border);
+
+        @include respond-to(tablet) {
+            padding: var(--s-3) var(--s-5);
+        }
+
+        @include respond-to-short-landscape {
+            padding: 0 var(--s-3);
+        }
+    }
+
+    &__close {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--r-sm);
+        color: var(--text);
+
+        @include focus-ring;
+
+        @include on-hover {
+            background: var(--surface-2);
+        }
+    }
+
+    &__title {
+        @include truncate;
+
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font:
+            600 17px/1.4 Fraunces,
+            serif;
+    }
+
+    &__portions {
+        flex: none;
+        padding-right: var(--s-2);
+        color: var(--text-2);
+        white-space: nowrap;
+        font:
+            500 13px "Geist Mono",
+            monospace;
+    }
+
+    &__progress {
+        display: flex;
+        grid-area: progress;
+        gap: 4px;
+        padding: var(--s-4) var(--s-4) 0;
+
+        @include respond-to(tablet) {
+            padding: var(--s-6) var(--s-6) 0;
+        }
+
+        @include respond-to-short-landscape {
+            padding: var(--s-3) var(--s-4) 0;
+        }
+    }
+
+    &__segment {
+        flex: 1;
+        height: 4px;
+        border-radius: var(--r-pill);
+        background: var(--border);
+
+        &--reached {
+            background: var(--brand-strong);
+        }
+    }
+
+    &__body {
+        grid-area: body;
+        overflow-y: auto;
+        padding: var(--s-5) var(--s-4);
+
+        @include respond-to(tablet) {
+            padding: var(--s-6);
+        }
+
+        @include respond-to-short-landscape {
+            padding: var(--s-3) var(--s-4);
+        }
+    }
+
+    &__count {
+        margin: 0 0 var(--s-3);
+        color: var(--brand-text);
+        font:
+            500 14px "Geist Mono",
+            monospace;
+    }
+
+    // read from a counter, at arm's length
+    &__text {
+        @include wrap-anywhere;
+
+        max-width: 34ch;
+        margin: 0;
+        white-space: pre-line;
+        font:
+            500 24px/1.5 Inter,
+            sans-serif;
+
+        @include respond-to(tablet) {
+            font-size: 30px;
+        }
+
+        @include respond-to(desktop) {
+            font-size: 36px;
+            line-height: 1.45;
+        }
+
+        @include respond-to-short-landscape {
+            max-width: 52ch;
+            font-size: 21px;
+        }
+    }
+
+    &__closing {
+        max-width: 520px;
+        margin: var(--s-6) 0 0;
+        padding-top: var(--s-5);
+        border-top: 1px solid var(--border);
+        color: var(--text-2);
+        font:
+            400 16px/1.5 Inter,
+            sans-serif;
+
+        @include respond-to-short-landscape {
+            margin-top: var(--s-4);
+            padding-top: var(--s-3);
+        }
+    }
+
+    &__controls {
+        display: grid;
+        grid-area: controls;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: var(--s-2);
+        padding: var(--s-3) var(--s-4)
+            calc(var(--s-3) + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+
+        @include respond-to(tablet) {
+            grid-template-columns: 1fr 1fr;
+            gap: var(--s-3);
+            padding: var(--s-4) var(--s-6);
+        }
+
+        @include respond-to-short-landscape {
+            display: flex;
+            flex-direction: column-reverse;
+            justify-content: center;
+            gap: var(--s-2);
+            padding: var(--s-3);
+            border-top: none;
+            border-left: 1px solid var(--border);
+        }
+    }
+
+    // doubled: the shared button's own size rules load later
+    &__button.cook-mode__button {
+        height: 56px;
+        padding: 0 var(--s-4);
+
+        @include respond-to-short-landscape {
+            min-width: 168px;
+            height: 52px;
+        }
+    }
+
+    &__ingredients-button.cook-mode__ingredients-button {
+        height: 56px;
+        padding: 0 var(--s-4);
+
+        @include respond-to(tablet) {
+            display: none;
+        }
+
+        @include respond-to-short-landscape {
+            display: inline-flex;
+            height: 52px;
+        }
+    }
+
+    &__ingredients {
+        display: none;
+
+        @include respond-to(tablet) {
+            display: block;
+            grid-area: ingredients;
+            overflow-y: auto;
+            padding: var(--s-5);
+            border-left: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        @include respond-to-short-landscape {
+            display: none;
+        }
+    }
+
+    &__ingredients-title {
+        margin: 0 0 var(--s-3);
+        font:
+            600 19px Fraunces,
+            serif;
+    }
+}

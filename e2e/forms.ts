@@ -58,6 +58,8 @@ export async function selectFromPicker(
 interface RecipeFormInput {
     title: string;
     description: string;
+    // left out, the recipe gets one step
+    steps?: string[];
     ingredient: string;
     cookingHours: string;
     cookingMinutes: string;
@@ -72,13 +74,26 @@ interface MenuFormInput {
     language?: string;
 }
 
+async function writeSteps(page: Page, steps: string[]): Promise<void> {
+    for (const [index, step] of steps.entries()) {
+        if (index > 0) {
+            await page.getByRole("button", { name: "Add step" }).click();
+        }
+
+        await page
+            .getByRole("textbox", { name: `Step ${index + 1}`, exact: true })
+            .fill(step);
+    }
+}
+
 export async function createRecipeViaForm(
     page: Page,
     input: RecipeFormInput,
 ): Promise<{ recipeId: string }> {
     await page.goto("/add-recipe");
     await page.getByLabel("Title").fill(input.title);
-    await page.getByLabel("Description").fill(input.description);
+    await writeSteps(page, input.steps ?? ["Cook it."]);
+    await page.getByLabel("About the dish").fill(input.description);
     await page.getByLabel("Cooking time").fill(input.cookingHours);
     await page.getByLabel("Minutes").fill(input.cookingMinutes);
     await page.getByLabel("Recipe type").selectOption({ index: 1 });

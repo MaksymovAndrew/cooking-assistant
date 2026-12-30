@@ -2,6 +2,11 @@
     "title": "Co nowego",
     "newCount": "Nowe: {{total}}",
     "items": {
+        "cookStepByStep": {
+            "date": "2026-12-29",
+            "title": "Gotuj krok po kroku",
+            "description": "Przepisy składają się teraz z kroków, a „Gotuj krok po kroku” pokazuje je po jednym, dużym tekstem, ze składnikami pod ręką i ekranem, który nie gaśnie. W spiżarni jest nowa zakładka „Ugotowane” ze wszystkim, co przygotowano, a gotowanie można tam cofnąć jeszcze przez dziesięć minut."
+        },
         "smootherDialogs": {
             "date": "2026-12-11",
             "title": "Okna, które wiedzą, kiedy zniknąć",

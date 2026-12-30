@@ -7,8 +7,6 @@ import type { RecordRating } from "types/rating";
 import { BookMark } from "components/icons";
 import { RatingStars } from "components/ui/RatingStars";
 
-import { cx } from "utils/cx";
-
 import styles from "./MenuHero.module.scss";
 import { MenuHeroMobileMeta } from "./MenuHeroMobileMeta";
 
@@ -22,7 +20,7 @@ interface MenuHeroStatsProps {
 }
 
 const STAT_ICON_SIZE = 16;
-const SECONDARY_STAT_CLASS = `${styles["menu-hero__stat"]} ${styles["menu-hero__stat--secondary"]}`;
+const SECONDARY_STAT_CLASS = styles["menu-hero__stat--secondary"];
 
 export const MenuHeroStats: React.FC<MenuHeroStatsProps> = ({
     formattedTotalTime,
@@ -36,15 +34,14 @@ export const MenuHeroStats: React.FC<MenuHeroStatsProps> = ({
     const caloriesOverTooltip = exceedsBudget
         ? t("common:contentCard.overBudgetTooltip")
         : undefined;
-    const caloriesStatClassName = cx(
-        styles["menu-hero__stat"],
-        exceedsBudget && styles["menu-hero__stat--calorie-over"],
-    );
+    const caloriesStatClassName = exceedsBudget
+        ? styles["menu-hero__stat--calorie-over"]
+        : undefined;
 
     return (
         <>
             <div className={styles["menu-hero__stats"]}>
-                <div className={styles["menu-hero__stat"]}>
+                <div>
                     <span className={styles["menu-hero__stat-label"]}>
                         {t("menuDetailsPage.totalTime")}
                     </span>
@@ -71,7 +68,7 @@ export const MenuHeroStats: React.FC<MenuHeroStatsProps> = ({
                         count={rating.ratingCount}
                     />
                 </div>
-                <div className={styles["menu-hero__stat"]}>
+                <div>
                     <span className={styles["menu-hero__stat-label"]}>
                         {t("menuDetailsPage.recipes")}
                     </span>

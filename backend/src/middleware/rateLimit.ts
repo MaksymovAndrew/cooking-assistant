@@ -1,7 +1,8 @@
 import type { Request, RequestHandler } from "express";
-import rateLimit, {
+import {
     ipKeyGenerator,
     type Options as RateLimitOptions,
+    rateLimit,
 } from "express-rate-limit";
 
 import { config } from "config/env";

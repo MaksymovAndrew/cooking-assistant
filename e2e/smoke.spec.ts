@@ -62,7 +62,7 @@ test("should create a recipe and list it under My Recipes", async () => {
     await page.goto("/add-recipe");
     await page.getByLabel("Title").fill(recipeTitle);
     await page
-        .getByLabel("Description")
+        .getByRole("textbox", { name: "Step 1" })
         .fill("Created by the e2e smoke suite.");
     await page.getByLabel("Cooking time").fill("0");
     await page.getByLabel("Minutes").fill("30");

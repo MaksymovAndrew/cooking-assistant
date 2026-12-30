@@ -15,6 +15,9 @@ import { createTestPool } from "./testPool";
 // longer than any other test's recipe takes, so it always tops the slowest recipes
 const LONGEST_COOKING_TIME = 100_000;
 
+const WHISK = "Whisk the eggs.";
+const FOLD = "Fold.";
+
 describe("PgRecipeRepository (real Postgres)", () => {
     let pool: Pool;
     let repository: PgRecipeRepository;
@@ -37,7 +40,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const typeId = await createRecipeType(pool);
         const recipe = Recipe.forCreation({
             title: "Borscht",
-            content: "Classic beet soup.",
+            description: null,
+            steps: ["Classic beet soup."],
             language: "en",
             person_id: ownerId,
             type_id: typeId,
@@ -65,7 +69,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId, [], 50);
         const recipe = Recipe.forCreation({
             title: "Rice bowl",
-            content: "Steamed rice.",
+            description: null,
+            steps: ["Steamed rice."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 4 }],
@@ -82,7 +87,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
 
         const update = Recipe.forUpdate({
             title: "Rice bowl",
-            content: "Steamed rice.",
+            description: null,
+            steps: ["Steamed rice."],
             language: "en",
             calories_override: 999,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 4 }],
@@ -103,7 +109,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const otherPersonId = await createPerson(pool);
         const recipe = Recipe.forCreation({
             title: "Omelette",
-            content: "Eggs and butter.",
+            description: null,
+            steps: ["Eggs and butter."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 3 }],
@@ -128,7 +135,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title: "Anonymous view",
-            content: "Guest-visible recipe.",
+            description: null,
+            steps: ["Guest-visible recipe."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
@@ -148,7 +156,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title: "Signed dish",
-            content: "Shows who made it.",
+            description: null,
+            steps: ["Shows who made it."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
@@ -175,7 +184,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const otherPersonId = await createPerson(pool);
         const recipe = Recipe.forCreation({
             title: "Pancakes",
-            content: "Flour, milk, eggs.",
+            description: null,
+            steps: ["Flour, milk, eggs."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
@@ -184,7 +194,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
 
         const update = Recipe.forUpdate({
             title: "Hijacked title",
-            content: "Hijacked content.",
+            description: null,
+            steps: ["Hijacked content."],
             language: "en",
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 9 }],
         });
@@ -204,12 +215,53 @@ describe("PgRecipeRepository (real Postgres)", () => {
         expect(stillOriginal?.title).toBe("Pancakes");
     });
 
+    it("should keep the steps in the author's order through a create and an edit", async () => {
+        const ingredientId = await createIngredient(pool, unitId);
+        const shared = {
+            title: "Omelette",
+            language: "en" as const,
+            ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
+        };
+        const created = await repository.create(
+            Recipe.forCreation({
+                ...shared,
+                person_id: ownerId,
+                description: "A quick one.",
+                steps: [WHISK, "Fry them.", FOLD],
+            }),
+        );
+
+        expect(created).toMatchObject({
+            description: "A quick one.",
+            steps: [WHISK, "Fry them.", FOLD],
+        });
+
+        await repository.update(
+            created.id,
+            ownerId,
+            Recipe.forUpdate({
+                ...shared,
+                description: null,
+                steps: [FOLD, WHISK],
+            }),
+        );
+
+        const detail = await repository.findByIdWithIngredients(
+            created.id,
+            null,
+        );
+
+        expect(detail?.description).toBeNull();
+        expect(detail?.steps).toEqual([FOLD, WHISK]);
+    });
+
     it("should replace ingredients on update rather than merging them", async () => {
         const firstIngredientId = await createIngredient(pool, unitId);
         const secondIngredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title: "Salad",
-            content: "Greens.",
+            description: null,
+            steps: ["Greens."],
             language: "en",
             person_id: ownerId,
             ingredients: [
@@ -220,7 +272,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
 
         const update = Recipe.forUpdate({
             title: "Salad",
-            content: "Greens and dressing.",
+            description: null,
+            steps: ["Greens and dressing."],
             language: "en",
             ingredients: [
                 { id: secondIngredientId, quantity_recipe_ingredients: 5 },
@@ -247,7 +300,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const otherPersonId = await createPerson(pool);
         const recipe = Recipe.forCreation({
             title: "Soup",
-            content: "Broth.",
+            description: null,
+            steps: ["Broth."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
@@ -283,7 +337,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         );
         const recipe = Recipe.forCreation({
             title: STATS_CHECK_TITLE,
-            content: "Deliberately extreme values for a stable assertion.",
+            description: null,
+            steps: ["Deliberately extreme values for a stable assertion."],
             language: "en",
             person_id: ownerId,
             cooking_time: 1,
@@ -323,7 +378,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const slowest = await repository.create(
             Recipe.forCreation({
                 title: SLOWEST_TITLE,
-                content: "Takes longer than anything else.",
+                description: null,
+                steps: ["Takes longer than anything else."],
                 language: "en",
                 person_id: ownerId,
                 cooking_time: LONGEST_COOKING_TIME,
@@ -334,7 +390,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         await repository.create(
             Recipe.forCreation({
                 title: "Untimed dish",
-                content: "No cooking time given.",
+                description: null,
+                steps: ["No cooking time given."],
                 language: "en",
                 person_id: ownerId,
                 type_id: untimedTypeId,
@@ -365,7 +422,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         await repository.create(
             Recipe.forCreation({
                 title: "Typed dish",
-                content: "Has a type.",
+                description: null,
+                steps: ["Has a type."],
                 language: "en",
                 person_id: ownerId,
                 type_id: typeId,
@@ -376,7 +434,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         await repository.create(
             Recipe.forCreation({
                 title: "Untyped dish",
-                content: "Has no type.",
+                description: null,
+                steps: ["Has no type."],
                 language: "en",
                 person_id: ownerId,
                 cooking_time: 10,
@@ -405,7 +464,8 @@ describe("PgRecipeRepository (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title: "Stew",
-            content: "Meat and vegetables.",
+            description: null,
+            steps: ["Meat and vegetables."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],

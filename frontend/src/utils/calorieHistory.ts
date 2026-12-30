@@ -6,8 +6,6 @@ import {
 import type { DailyIntakeDay } from "utils/computeDailyIntake";
 import { formatDate } from "utils/intlFormat";
 
-const PERCENT_MULTIPLIER = 100;
-
 const WEEKDAY_OPTIONS: Intl.DateTimeFormatOptions = { weekday: "short" };
 
 const DAY_NAME_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -34,11 +32,9 @@ export const historyMaxValue = (
     days: readonly DailyIntakeDay[],
 ): number => Math.max(goal, ...days.map((day) => day.consumed), 1);
 
-export const barHeightPercent = (consumed: number, maxValue: number): number =>
-    (consumed / maxValue) * PERCENT_MULTIPLIER;
-
-export const goalLinePercent = (goal: number, maxValue: number): number =>
-    Math.min(barHeightPercent(goal, maxValue), PERCENT_MULTIPLIER);
+// how much of the bar area a value fills; the maximum is never below the goal or a day
+export const barShare = (kcal: number, maxValue: number): number =>
+    kcal / maxValue;
 
 export const dayTone = (day: DailyIntakeDay, goal: number): CalorieTone =>
     calorieToneFor(computeCalorieSummary([{ calories: day.consumed }], goal));

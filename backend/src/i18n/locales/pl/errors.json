@@ -19,6 +19,7 @@
 
     "recipe/not_found": "Nie znaleziono przepisu",
     "recipe/ingredients_empty": "Dodaj co najmniej jeden składnik",
+    "recipe/steps_empty": "Dodaj co najmniej jeden krok",
     "recipe/ingredients_not_exist": "Co najmniej jeden składnik już nie istnieje",
     "recipe/in_pantry_requires_login": "Zaloguj się, aby szukać przepisów według zawartości spiżarni",
     "recipe/type_not_exist": "Taki typ przepisu nie istnieje",

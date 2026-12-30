@@ -17,7 +17,8 @@ const SAMPLE: RecipeDetails = {
     id: 7,
     title: "Borscht",
     language: "en",
-    content: "Boil the beetroot.\n\n  Add the cabbage.  \n",
+    description: null,
+    steps: ["Boil the beetroot.", "Add the cabbage."],
     ingredients: [
         {
             id: 3,

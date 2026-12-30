@@ -19,6 +19,7 @@
 
     "recipe/not_found": "Recipe not found",
     "recipe/ingredients_empty": "Ingredients cannot be empty",
+    "recipe/steps_empty": "Steps cannot be empty",
     "recipe/ingredients_not_exist": "One or more ingredients do not exist",
     "recipe/in_pantry_requires_login": "Log in to filter recipes by pantry contents",
     "recipe/type_not_exist": "That recipe type does not exist",

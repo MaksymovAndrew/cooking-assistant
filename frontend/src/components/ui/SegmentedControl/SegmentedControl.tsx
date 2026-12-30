@@ -14,6 +14,8 @@ interface SegmentedControlProps<T extends string> {
     value: T | null;
     onChange: (value: T) => void;
     label: string;
+    // lg switches whole page sections: full width on a phone
+    size?: "sm" | "lg";
 }
 
 export const SegmentedControl = <T extends string>({
@@ -21,11 +23,15 @@ export const SegmentedControl = <T extends string>({
     value,
     onChange,
     label,
+    size = "sm",
 }: SegmentedControlProps<T>): React.ReactElement => (
     <div
         role="radiogroup"
         aria-label={label}
-        className={styles["segmented-control"]}
+        className={cx(
+            styles["segmented-control"],
+            size === "lg" && styles["segmented-control--lg"],
+        )}
     >
         {options.map((option) => {
             const isActive = option.value === value;

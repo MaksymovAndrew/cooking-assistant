@@ -28,6 +28,23 @@
             color var(--dur-fast) var(--ease-out);
 
         @include focus-ring;
+
+        @include respond-to-narrow-phone {
+            padding: 0 var(--s-2);
+        }
+    }
+
+    &--lg {
+        display: grid;
+
+        @include respond-to(tablet) {
+            display: inline-grid;
+        }
+
+        .segmented-control__segment {
+            height: 38px;
+            font-size: 14px;
+        }
     }
 
     &__segment--active {

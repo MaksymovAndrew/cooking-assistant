@@ -17,7 +17,10 @@ import { type CookSummary, summariseCook } from "./cookSummary";
 
 export default class CookRecord {
     constructor(
-        private pantryConsumptionRepository: PantryConsumptionRepository,
+        private pantryConsumptionRepository: Pick<
+            PantryConsumptionRepository,
+            "findRequirements" | "cook"
+        >,
         private calorieRepository: SourceLookup,
     ) {}
 

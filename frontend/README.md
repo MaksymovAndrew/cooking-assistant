@@ -22,7 +22,7 @@ carry the cookie.
 - **i18next + react-i18next** - all user-facing strings (one namespace per domain; the page's language comes from the URL)
 - **Recharts** - charts on the stats page (lazy-loaded)
 - **lucide-react** + hand-authored SVG icon components (`src/components/icons/`) - iconography
-- **Jest 30 + @swc/jest + React Testing Library + jsdom** - test suite (~390 co-located test files,
+- **Jest 30 + next/jest + React Testing Library + jsdom** - test suite (~390 co-located test files,
   80% coverage gate)
 
 ## Running locally
@@ -156,7 +156,7 @@ src/
 │   │   ├── (auth)/              login, registration, forgot-password, reset-password, verify-email;
 │   │   │                        each route's layout.tsx (AuthRouteLayout) carries the metadata its
 │   │   │                        client page cannot export. AuthPage.module.scss is shared by the group
-│   │   ├── (public)/            "/", all-recipes, all-menus, recipe/[id], menu/[id] - server
+│   │   ├── (public)/            "/", all-recipes, all-menus, recipe/[id] (+ cook), menu/[id] - server
 │   │   │                        components; each renders a client island beside it (*View.tsx)
 │   │   └── (private)/           layout.tsx = PrivateRoute; my-recipes, my-menus, add-recipe,
 │   │                            change-recipe/[id], add-menu, change-menu/[id], ingredients,
@@ -202,12 +202,12 @@ src/
 │
 ├── constants/      routes.ts (ROUTES + path builders + PUBLIC_PATHS), pagination, theme, ...
 ├── config/         env.ts (API_BASE_URL), logger.ts (dev-only console wrapper)
-├── i18n/           resources.ts (every language, server-only), createAppI18n.ts, server.ts,
+├── i18n/           resources/ (a file per language, server-only), createAppI18n.ts, server.ts,
 │                   loadCatalog.ts + locales/<locale>/<namespace>.json
 ├── types/          shared TypeScript types (recipe, menu, ingredient, userIngredient, stats, auth, ...)
 ├── utils/          pure helpers (cookingTimeUtils, dateUtils, filters/ - the URL and
 │                   client-side filter framework, ...)
-├── styles/         the colour tokens, and SCSS abstracts (breakpoints, mixins, keyframes) shared by
+├── styles/         the colour tokens, and SCSS abstracts (breakpoints, mixins, patterns, keyframes) shared by
 │                   every module
 ├── test/           Jest setup + shared test helpers (router, store, mocks, constants)
 └── assets/         fonts (Kharkiv Tone, Montserrat)
@@ -293,10 +293,10 @@ Data flow: page/hook -> RTK Query hook (`redux/services/*`) -> `axiosBaseQuery` 
   The sign-in pages are client components, so each `(auth)` route has a pass-through `layout.tsx`
   (`AuthRouteLayout`) that exports their metadata through `utils/authPageMetadata.ts`.
   `sitemap.ts` lists public URLs only, each in every language and with a `lastModified` from the
-  record's `creation_date`; `robots.ts` derives its disallow list from `constants/routes.ts` for every
-  language - the private prefixes plus `UNINDEXED_AUTH_PATHS`, the reset-password and verify-email
-  pages an emailed link opens, which are also `noindex` themselves; the `(private)` layout carries one
-  `noindex` for the group.
+  record's `creation_date`; `robots.ts` disallows the private prefixes of `constants/routes.ts` in every
+  language, and the `(private)` layout carries one `noindex` for the group. The pages an emailed link
+  opens (`UNINDEXED_AUTH_PATHS`) are `noindex` but not disallowed: a crawler has to read a page to see
+  its `noindex`. The step-by-step view (`/recipe/:id/cook`) is public and `noindex` for the same reason.
 - **Link previews and structured data.** Each public route has an `opengraph-image.tsx` rendering a
   1200x630 card through `next/og` (`SocialCard`, drawn by `app/socialImage.tsx`, which loads the brand
   fonts once - Lora covers the Cyrillic Fraunces lacks, the same pairing `styles/_fonts.scss` makes for
@@ -380,11 +380,12 @@ at signed-in visitors. Client-only UI with no record to read (filter popovers) k
 | `/login`, `/registration`                              | LoginPage, RegisterPage             | (auth)    |
 | `/forgot-password`, `/reset-password`, `/verify-email` | password reset / email verification | (auth)    |
 | `/all-recipes`, `/recipe/:id`                          | MainPage, RecipeDetailsPage         | (public)  |
+| `/recipe/:id/cook`                                     | CookRecipePage (cook mode)          | (public)  |
 | `/all-menus`, `/menu/:id`                              | MenuPage, MenuDetailsPage           | (public)  |
 | `/my-recipes`, `/my-menus`                             | UserRecipesPage, UserMenuPage       | (private) |
 | `/add-recipe`, `/change-recipe/:id`                    | Recipe create / edit                | (private) |
 | `/add-menu`, `/change-menu/:id`                        | Menu create / edit                  | (private) |
-| `/ingredients`                                         | IngredientsPage (pantry)            | (private) |
+| `/ingredients`                                         | IngredientsPage (pantry, cookings)  | (private) |
 | `/shopping-list`                                       | ShoppingListPage                    | (private) |
 | `/stats`                                               | StatsPage (charts)                  | (private) |
 | `/profile`, `/settings`                                | ProfilePage, SettingsPage           | (private) |
@@ -518,9 +519,14 @@ pages hand `useCookedItHandler` the ingredients they already hold (`recipeCookRe
 `CookedItModal` previews against the pantry query - what is taken in full, what is used up, what is not
 there and gets skipped. The calorie switch shows only when the record has calories.
 
+Past cookings are the "Cooked" tab of `/ingredients` (`?tab=cooked`), grouped by the viewer's own calendar
+day. The server says how many milliseconds are left to undo; `getCookingHistory` turns that into a deadline
+on this device's clock, so a wrong clock can't shorten or stretch it, and `useIsBefore` takes the button
+away when it passes. The server still has the last word: a refused undo refetches the list.
+
 ## Internationalization
 
-The page's language is the `[locale]` segment of its URL. [src/i18n/resources.ts](src/i18n/resources.ts)
+The page's language is the `[locale]` segment of its URL. [src/i18n/resources/](src/i18n/resources/index.ts)
 holds every language's strings and is `server-only`; the root layout hands the browser only its own
 language (`RESOURCES[locale]`), so adding a language does not grow anyone's bundle. `providers.tsx`
 builds the i18n instance through [src/i18n/createAppI18n.ts](src/i18n/createAppI18n.ts): on the server a
@@ -563,7 +569,7 @@ language lacks a key English has, lacks one of its own plural forms (`_one`/`_fe
 Polish, Russian and Ukrainian, read from `Intl.PluralRules`), drops a `{{placeholder}}`, leaves a string
 empty or leaves it in English; `RESOURCES` is typed so a missing namespace does not compile. A new
 language is one `LOCALES` entry in `constants/locales.ts` (the backend's copy must match - a backend test
-compares them), a folder under `locales/`, and its entries in `resources.ts` and `loadCatalog.ts`.
+compares them), a folder under `locales/`, a file in `resources/` and its entry in `loadCatalog.ts`.
 
 ### Translations
 
@@ -598,6 +604,9 @@ The shared components carry it, so a page built from them gets it - build on the
   which focuses their `<main id={MAIN_CONTENT_ID}>` (`constants/landmarks.ts`); every `<nav>` has its
   own `aria-label`, and the header and tab-bar links mark the current page with `aria-current="page"`;
   a page has exactly one `h1` in every state, and a detail page's panels are `h2`.
+- **Cook mode.** `/recipe/:id/cook` is the one page outside `AppShell`: no navigation and no expiry or
+  calorie popups while cooking. The step is announced from a live region and carries the recipe's
+  `lang`; the arrow keys move between steps, and `useWakeLock` keeps the screen on.
 - **Dialogs.** `BaseModal` needs a `title` or an `ariaLabel` to compile, portals to `<body>` and makes
   `#app-root` (the `display: contents` wrapper in `providers.tsx`) inert while open; `useDialogFocus`
   hands focus back to the opener, or to `#main` when the opener is gone.
@@ -605,14 +614,15 @@ The shared components carry it, so a page built from them gets it - build on the
   `aria-describedby`/`aria-invalid` from its context (`useFormFieldAria`), a hint goes through the
   `hint` prop, and `role="alert"` is for what no single field owns (`FormErrorBanner`, a list's "add at
   least one" error, a failed photo upload). `RecipeForm` and `MenuForm` focus the first invalid field
-  after a failed submit (`useFocusFirstInvalid`).
+  after a failed submit (`useFocusFirstInvalid`). The recipe's step fields share one `FormField`, and adding
+  or removing a step takes focus to the field to write in next (`useStepFocus`).
 - **Names.** Remove buttons, removable chips and move buttons name their item; a field without a label
   of its own is named after its item ("Quantity of {{name}}"); a pantry card is an `<article>` named by
   its ingredient; a number shown on its own, like the missing-ingredients badge on a menu page, has an
   accessible name that says what it counts.
 - **Keyboard.** A draggable list also reorders with `MoveButtons` (`useDragReorder`, `MoveDirection` in
   `types/reorder.ts`), which keep focus on the moved item; a popover gives `usePopoverDismiss` its
-  `triggerRef`, so Escape returns focus to the trigger; a `role="menu"` moves with the arrow, Home and
+  `triggerRef`, so Escape returns focus to the trigger, and it closes when Tab leaves it; a `role="menu"` moves with the arrow, Home and
   End keys (`utils/menuKeyboard.ts`).
 - **Colour.** `--brand-text` for brand-coloured text and icons (`--brand` is for fills, borders and
   focus rings), `--danger-fill` behind a solid danger button (`--danger` is for text); both themes meet
@@ -633,7 +643,7 @@ The shared components carry it, so a page built from them gets it - build on the
 
 ## Testing
 
-Jest 30 + `@swc/jest` + React Testing Library + jsdom. ~390 co-located `__tests__/` files across `app/`,
+Jest 30 + `next/jest` + React Testing Library + jsdom. ~390 co-located `__tests__/` files across `app/`,
 `api/`, `redux/`, `hooks/`, `components/`, `utils/`, and `i18n/`; `npm run test:coverage` enforces
 an 80% global threshold (branches/functions/lines/statements).
 
@@ -663,7 +673,9 @@ writing tests. Conventions:
 - All user-facing copy goes through i18n (`useTranslation`), not string literals.
 - SCSS modules for styling, one per component; the colour tokens, breakpoints, mixins and keyframes live
   in `src/styles/` (a module `@include`s the keyframes it animates with, since CSS modules scope their
-  names per file), and class names are joined with `cx()` from `utils/cx`. Stylelint guards CSS/SCSS.
+  names per file). A look several components share, such as a text field or a popover, is a mixin in
+  `styles/_patterns.scss`; one with its own markup is a component. Class names are joined with `cx()`
+  from `utils/cx`. Stylelint guards CSS/SCSS.
 - `"use client"` marks where a server component hands over to the client - a page, an island, a
   provider. Hooks never carry it: they only ever run inside a client component.
 - A new route is a folder under `src/app/` in the group matching its access, holding the page as

@@ -3,35 +3,31 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
 
+import { PANTRY_TAB } from "constants/pantryTabs";
+
 import { useAppDispatch } from "redux/hooks";
 import { MODAL_TYPE, openModal } from "redux/slices/uiSlice";
 
 import { useIngredientCatalog } from "hooks/useIngredientCatalog";
 import { usePageTitle } from "hooks/usePageTitle";
-import { usePantryFilters } from "hooks/usePantryFilters";
+import { usePantryTab } from "hooks/usePantryTab";
 
-import { IngredientGrid } from "components/ingredients/IngredientGrid";
+import { CookingHistory } from "components/ingredients/CookingHistory";
 import { IngredientsPageHeader } from "components/ingredients/IngredientsPageHeader";
-import { IngredientsToolbar } from "components/ingredients/IngredientsToolbar";
 import { AppShell } from "components/layout/AppShell";
-import { AsyncContent } from "components/ui/AsyncContent";
-
-import { resolvePantryIngredientName } from "utils/ingredientName";
+import { SegmentedControl } from "components/ui/SegmentedControl";
 
 import styles from "./page.module.scss";
-
-const SKELETON_ROWS = 6;
+import { PantryProducts } from "./PantryProducts";
 
 const IngredientsPage: React.FC = () => {
     const { t } = useTranslation("ingredients");
     const dispatch = useAppDispatch();
     const catalog = useIngredientCatalog();
+    const { tab, setTab } = usePantryTab();
     const isPantryReady = !catalog.isLoading && !catalog.isError;
 
-    usePageTitle(t("heading"));
-    const filters = usePantryFilters({
-        personIngredients: catalog.personIngredients,
-    });
+    usePageTitle(t("page.heading"));
 
     return (
         <AppShell>
@@ -45,58 +41,30 @@ const IngredientsPage: React.FC = () => {
                     }}
                 />
 
-                <IngredientsToolbar
-                    query={filters.query}
-                    onQueryChange={filters.setQuery}
-                    expiringSoonCount={filters.expiringSoonCount}
-                    expiringSoonOnly={filters.expiringSoonOnly}
-                    onToggleExpiringSoon={() => {
-                        filters.setExpiringSoonOnly(!filters.expiringSoonOnly);
-                    }}
-                    categories={filters.categories}
-                    categoryFilter={filters.categoryFilter}
-                    onCategoryFilterChange={filters.setCategoryFilter}
-                />
-
-                <AsyncContent
-                    isLoading={catalog.isLoading}
-                    isError={catalog.isError}
-                    onRetry={catalog.retry}
-                    rows={SKELETON_ROWS}
-                >
-                    <IngredientGrid
-                        ingredients={filters.visibleIngredients}
-                        emptyMessage={filters.emptyMessage}
-                        onOpenHistory={(ingredient) => {
-                            dispatch(
-                                openModal({
-                                    type: MODAL_TYPE.ingredientHistory,
-                                    ingredientId: ingredient.id,
-                                    ingredientName: resolvePantryIngredientName(
-                                        t,
-                                        ingredient,
-                                    ),
-                                }),
-                            );
-                        }}
-                        onRestock={(ingredient) => {
-                            dispatch(
-                                openModal({
-                                    type: MODAL_TYPE.restockIngredient,
-                                    ingredient,
-                                }),
-                            );
-                        }}
-                        onDelete={(ingredient) => {
-                            dispatch(
-                                openModal({
-                                    type: MODAL_TYPE.deleteIngredient,
-                                    ingredient,
-                                }),
-                            );
-                        }}
+                <div className={styles["ingredients-page__tabs"]}>
+                    <SegmentedControl
+                        size="lg"
+                        label={t("tabs.label")}
+                        options={[
+                            {
+                                value: PANTRY_TAB.products,
+                                label: t("tabs.products"),
+                            },
+                            {
+                                value: PANTRY_TAB.cooked,
+                                label: t("tabs.cooked"),
+                            },
+                        ]}
+                        value={tab}
+                        onChange={setTab}
                     />
-                </AsyncContent>
+                </div>
+
+                {tab === PANTRY_TAB.cooked ? (
+                    <CookingHistory />
+                ) : (
+                    <PantryProducts catalog={catalog} />
+                )}
             </div>
         </AppShell>
     );

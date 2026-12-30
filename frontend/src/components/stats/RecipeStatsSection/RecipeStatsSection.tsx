@@ -6,13 +6,16 @@ import type { RecipeStatistics } from "types/stats";
 import { getChartColor } from "components/stats/PieChartCard/chartColors";
 import { RecipeTypeChart } from "components/stats/RecipeTypeChart";
 import { StatBarList } from "components/stats/StatBarList";
-import { StatCard } from "components/stats/StatCard";
+import {
+    StatsCard,
+    StatsCardGrid,
+    StatsSection,
+} from "components/stats/StatsSection";
 
 import { formatCompactDuration } from "utils/cookingTimeUtils";
 import { recipeTypeName } from "utils/referenceLabels";
 
 import { RecipeExtremesCards } from "./RecipeExtremesCards";
-import styles from "./RecipeStatsSection.module.scss";
 import { RecipeStatsTiles } from "./RecipeStatsTiles";
 
 interface RecipeStatsSectionProps {
@@ -38,44 +41,26 @@ export const RecipeStatsSection: React.FC<RecipeStatsSectionProps> = ({
         formatCompactDuration(t, totalMinutes);
 
     return (
-        <section className={styles["recipe-stats-section"]}>
-            <h2 className={styles["recipe-stats-section__heading"]}>
-                {t("statsPage.recipeSectionHeading")}
-            </h2>
-
+        <StatsSection heading={t("statsPage.recipeSectionHeading")}>
             <RecipeStatsTiles
                 stats={stats}
                 menusCount={menusCount}
                 formatTime={formatCompactTime}
             />
 
-            <div className={styles["recipe-stats-section__grid"]}>
-                <StatCard>
-                    <h3 className={styles["recipe-stats-section__card-title"]}>
-                        {t("statsPage.recipeTypesHeading")}
-                    </h3>
-                    <p
-                        className={
-                            styles["recipe-stats-section__card-subtitle"]
-                        }
-                    >
-                        {t("statsPage.recipeTypesSubtitle", {
-                            count: stats.recipesCount,
-                        })}
-                    </p>
+            <StatsCardGrid>
+                <StatsCard
+                    title={t("statsPage.recipeTypesHeading")}
+                    subtitle={t("statsPage.recipeTypesSubtitle", {
+                        count: stats.recipesCount,
+                    })}
+                >
                     <RecipeTypeChart stats={stats.stats} />
-                </StatCard>
-                <StatCard>
-                    <h3 className={styles["recipe-stats-section__card-title"]}>
-                        {t("statsPage.avgTimeByTypeHeading")}
-                    </h3>
-                    <p
-                        className={
-                            styles["recipe-stats-section__card-subtitle"]
-                        }
-                    >
-                        {t("statsPage.avgTimeByTypeSubtitle")}
-                    </p>
+                </StatsCard>
+                <StatsCard
+                    title={t("statsPage.avgTimeByTypeHeading")}
+                    subtitle={t("statsPage.avgTimeByTypeSubtitle")}
+                >
                     <StatBarList
                         items={stats.averageCookingTimesByType.map((entry) => ({
                             label: recipeTypeName(t, entry.typeName),
@@ -86,10 +71,10 @@ export const RecipeStatsSection: React.FC<RecipeStatsSectionProps> = ({
                             color: colorByTypeName.get(entry.typeName),
                         }))}
                     />
-                </StatCard>
-            </div>
+                </StatsCard>
+            </StatsCardGrid>
 
             <RecipeExtremesCards stats={stats} formatTime={formatCompactTime} />
-        </section>
+        </StatsSection>
     );
 };

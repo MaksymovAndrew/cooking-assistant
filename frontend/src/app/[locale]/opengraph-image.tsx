@@ -1,4 +1,4 @@
-import { toLocale } from "constants/locales";
+import { isLocale, toLocale } from "constants/locales";
 
 import { SocialCard } from "components/social/SocialCard";
 import { getServerTranslation } from "i18n/server";
@@ -20,7 +20,14 @@ export const generateImageMetadata = async ({
 };
 
 const SiteSocialImage = async ({ params }: SiteImageProps) => {
-    const t = await getServerTranslation(toLocale((await params).locale));
+    const { locale } = await params;
+
+    // the proxy lets dotted paths through, so "/.env/opengraph-image/card" lands here too
+    if (!isLocale(locale)) {
+        return new Response(null, { status: 404 });
+    }
+
+    const t = await getServerTranslation(locale);
 
     return renderSocialImage(
         <SocialCard

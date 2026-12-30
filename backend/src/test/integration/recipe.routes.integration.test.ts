@@ -13,7 +13,8 @@ const RECIPE_TITLE = "Tomato soup";
 const RECIPE_12_PATH = "/api/recipe/12";
 
 const RECIPE_ROW_EXTRAS = {
-    content: "Boil tomatoes",
+    description: null,
+    steps: ["Boil tomatoes"],
     language: "en" as const,
     isOwner: false,
     isFavourite: false,
@@ -40,7 +41,8 @@ const RECIPE_ROW_EXTRAS = {
 function makeRecipeBody() {
     return {
         title: RECIPE_TITLE,
-        content: "Boil tomatoes",
+        description: null,
+        steps: ["Boil tomatoes"],
         language: "en" as const,
         ingredients: [{ id: 3, quantity: 2, quantity_recipe_ingredients: 2 }],
         type_id: 1,

@@ -32,7 +32,7 @@ describe("CalorieJournal", () => {
         ).toBeInTheDocument();
     });
 
-    it("should list entries with title, portions and calories", () => {
+    it("should list entries with title, portions, time and calories", () => {
         renderWithRouter(
             <CalorieJournal
                 entries={[ENTRY, { ...ENTRY, id: 2, portions: 2 }]}
@@ -41,6 +41,7 @@ describe("CalorieJournal", () => {
 
         expect(screen.getByText(ENTRY_TITLE)).toBeInTheDocument();
         expect(screen.getByText(`×2 ${ENTRY_TITLE}`)).toBeInTheDocument();
+        expect(screen.getAllByText("Just now")).toHaveLength(2);
         expect(screen.getAllByText("620")).toHaveLength(2);
         expect(screen.getByText("2 entries · 1,240 kcal")).toBeInTheDocument();
     });

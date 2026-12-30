@@ -21,6 +21,7 @@ interface CookedItModalProps {
     requirements: CookRequirement[];
     caloriesPerPortion: number | null;
     initialPortions?: number;
+    returnTo?: string;
 }
 
 export const CookedItModal = ({

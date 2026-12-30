@@ -9,12 +9,7 @@
     margin-bottom: var(--s-5);
 
     &__heading {
-        margin: 0 0 4px;
-        color: var(--text);
-        letter-spacing: -0.02em;
-        font:
-            600 clamp(26px, 4vw, 34px) Fraunces,
-            serif;
+        @include page-heading;
     }
 
     &__count {

@@ -1,12 +1,14 @@
 import { Check } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Locale } from "constants/locales";
 import { LOCALE_NAMES, LOCALES } from "constants/locales";
 
-import { menuKeyTarget } from "utils/menuKeyboard";
+import { useMenuArrowKeys } from "hooks/useMenuArrowKeys";
+
+import { cx } from "utils/cx";
 
 import styles from "./LanguageSwitcher.module.scss";
 
@@ -24,41 +26,24 @@ export const LanguageSwitcherMenu: React.FC<LanguageSwitcherMenuProps> = ({
     onChoose,
 }) => {
     const { t } = useTranslation();
-    const itemsRef = useRef<(HTMLButtonElement | null)[]>([]);
-
-    useEffect(() => {
-        itemsRef.current[LOCALES.indexOf(current)]?.focus();
-    }, [current]);
-
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-        const index = itemsRef.current.findIndex(
-            (item) => item === document.activeElement,
-        );
-        const target = menuKeyTarget(event.key, index, LOCALES.length);
-
-        if (target !== null) {
-            event.preventDefault();
-            itemsRef.current[target]?.focus();
-        }
-    };
+    const menuRef = useRef<HTMLDivElement>(null);
+    const handleKeyDown = useMenuArrowKeys(menuRef);
 
     return (
         <div
+            ref={menuRef}
             role="menu"
             tabIndex={-1}
             aria-label={t("languageSwitcher.menu")}
             onKeyDown={handleKeyDown}
-            className={[
+            className={cx(
                 styles["language-switcher__menu"],
                 styles[`language-switcher__menu--${align}`],
-            ].join(" ")}
+            )}
         >
-            {LOCALES.map((locale, index) => (
+            {LOCALES.map((locale) => (
                 <button
                     key={locale}
-                    ref={(item) => {
-                        itemsRef.current[index] = item;
-                    }}
                     type="button"
                     role="menuitemradio"
                     aria-checked={locale === current}

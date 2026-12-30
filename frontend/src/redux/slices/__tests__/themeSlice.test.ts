@@ -4,7 +4,7 @@ import { getInitialThemeMode, storeThemeChoice } from "redux/slices/themeSlice";
 
 import { stubMatchMedia } from "test/matchMediaMock";
 
-// undefined under jsdom, so restoring it brings back a browser without matchMedia
+// undefined by default in tests, so restoring it brings back a browser without matchMedia
 const originalMatchMedia = window.matchMedia;
 
 afterEach(() => {

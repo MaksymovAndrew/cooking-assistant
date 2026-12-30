@@ -56,7 +56,7 @@ describe("useCreateRecipePage", () => {
 
         act(() => {
             result.current.form.setTitle(TITLE);
-            result.current.form.setContent(DESCRIPTION);
+            result.current.form.changeStep(1, DESCRIPTION);
             result.current.form.setCookingHours("0");
             result.current.form.setCookingMinutes("30");
             result.current.form.setSelectedTypeId(TYPE_ID);
@@ -73,7 +73,8 @@ describe("useCreateRecipePage", () => {
             API_ROUTES.recipes.create,
             expect.objectContaining({
                 title: TITLE,
-                content: DESCRIPTION,
+                description: null,
+                steps: [DESCRIPTION],
                 type_id: TYPE_ID,
                 ingredients: [{ id: INGREDIENT_ID, quantity: 1 }],
             }),
@@ -102,7 +103,7 @@ describe("useCreateRecipePage", () => {
 
         act(() => {
             result.current.form.setTitle(TITLE);
-            result.current.form.setContent(DESCRIPTION);
+            result.current.form.changeStep(1, DESCRIPTION);
             result.current.form.setCookingHours("0");
             result.current.form.setCookingMinutes("30");
             result.current.form.setSelectedTypeId(TYPE_ID);

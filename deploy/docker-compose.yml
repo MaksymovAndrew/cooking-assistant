@@ -52,6 +52,11 @@ services:
         image: ${BACKEND_IMAGE}:${IMAGE_TAG}
         restart: unless-stopped
         env_file: .env
+        # wins over env_file: the app signs in as the restricted role (app-role.sql), and the owner's
+        # password never enters this container
+        environment:
+            DB_USER: ${DB_APP_USER:?}
+            DB_PASSWORD: ${DB_APP_PASSWORD:?}
         healthcheck:
             test:
                 [

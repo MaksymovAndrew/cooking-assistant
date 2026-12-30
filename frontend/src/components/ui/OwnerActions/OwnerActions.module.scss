@@ -28,14 +28,8 @@
     }
 
     &__favourite {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        gap: var(--s-2);
-        width: 46px;
-        height: 46px;
-        padding: 0;
+        @include record-action;
+
         border: 1px solid var(--border);
         border-radius: 10px;
         background: var(--surface);
@@ -54,14 +48,8 @@
     }
 
     &__accent {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        gap: var(--s-2);
-        width: 46px;
-        height: 46px;
-        padding: 0;
+        @include record-action;
+
         border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
         border-radius: 10px;
         background: color-mix(in srgb, var(--brand) 8%, var(--surface));
@@ -101,14 +89,8 @@
     }
 
     &__delete {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        gap: var(--s-2);
-        width: 46px;
-        height: 46px;
-        padding: 0;
+        @include record-action;
+
         border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border));
         border-radius: 10px;
         background: color-mix(in srgb, var(--danger) 8%, var(--surface));

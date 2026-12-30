@@ -6,9 +6,11 @@ import type { RecipeTypeSummary } from "types/recipeType";
 
 import type { useRecipeForm } from "hooks/useRecipeForm";
 
+import { ReferenceSelect } from "components/forms/ReferenceSelect";
 import { CookingTimeField } from "components/recipes/CookingTimeField";
-import { RecipeTypeSelect } from "components/recipes/RecipeTypeSelect";
 import { FormCard } from "components/ui/FormCard";
+
+import { recipeTypeName } from "utils/referenceLabels";
 
 import styles from "./RecipeForm.module.scss";
 
@@ -30,11 +32,14 @@ export const RecipeFormTypeTimeCard: React.FC<RecipeFormTypeTimeCardProps> = ({
     return (
         <FormCard>
             <div className={styles["recipe-form__type-time-row"]}>
-                <RecipeTypeSelect
+                <ReferenceSelect
                     id={`${idPrefix}-type`}
                     label={t(`${keyPrefix}.recipeTypeLabel`)}
                     placeholder={t(`${keyPrefix}.recipeTypePlaceholder`)}
-                    types={allTypes}
+                    options={allTypes.map((type) => ({
+                        id: type.id,
+                        name: recipeTypeName(t, type.type_name),
+                    }))}
                     value={form.selectedTypeId}
                     error={form.typeError}
                     onChange={form.setSelectedTypeId}

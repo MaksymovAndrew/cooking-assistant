@@ -15,11 +15,12 @@ import {
     cookingTimeError,
     hasRecipeFormErrors,
     recipeFormErrors,
+    stepsError,
 } from "utils/recipeFormValidation";
 
 const NO_ERRORS: RecipeFormErrors = {
     titleError: null,
-    descriptionError: null,
+    stepsError: null,
     ingredientsError: null,
     typeError: null,
     cookingTimeError: null,
@@ -46,21 +47,27 @@ export const useRecipeFormValidation = () => {
         [focusFirstInvalid],
     );
 
-    // an edit only re-checks the cooking time; the other fields keep whatever they showed
+    // an edit only re-checks the steps and the cooking time; the other fields keep what they showed
     const validateChange = useCallback(
         (
-            values: Pick<RecipeFormValues, "cookingHours" | "cookingMinutes">,
+            values: Pick<
+                RecipeFormValues,
+                "steps" | "cookingHours" | "cookingMinutes"
+            >,
             messages: RecipeFormChangeMessages,
         ) => {
-            const error = cookingTimeError(
-                values.cookingHours,
-                values.cookingMinutes,
-                messages,
-            );
+            const next = {
+                stepsError: stepsError(values.steps, messages),
+                cookingTimeError: cookingTimeError(
+                    values.cookingHours,
+                    values.cookingMinutes,
+                    messages,
+                ),
+            };
 
-            setErrors((current) => ({ ...current, cookingTimeError: error }));
+            setErrors((current) => ({ ...current, ...next }));
 
-            if (error !== null) {
+            if (Object.values(next).some((error) => error !== null)) {
                 focusFirstInvalid();
 
                 return false;

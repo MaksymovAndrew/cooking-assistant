@@ -14,7 +14,7 @@ export const getNextOffsetParam = (
     return loaded < lastPage.total ? loaded : undefined;
 };
 
-export const offsetPagedQuery = <TArg extends object>(url: string) => ({
+export const offsetPagedQuery = <TArg extends object | null>(url: string) => ({
     infiniteQueryOptions: {
         initialPageParam: 0,
         getNextPageParam: getNextOffsetParam,
@@ -31,9 +31,14 @@ export const offsetPagedQuery = <TArg extends object>(url: string) => ({
     }),
 });
 
-export const flattenPages = <T>(
+// a record added meanwhile shifts the offsets, so the next page can repeat one already shown
+export const flattenPages = <T extends { id: number }>(
     data: InfiniteData<PaginatedResult<T>, number> | undefined,
-): T[] => data?.pages.flatMap((page) => page.items) ?? [];
+): T[] => {
+    const items = data?.pages.flatMap((page) => page.items) ?? [];
+
+    return [...new Map(items.map((item) => [item.id, item])).values()];
+};
 
 // the most recently fetched page carries the freshest total
 export const getPaginatedTotal = (

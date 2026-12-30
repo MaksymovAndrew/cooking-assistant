@@ -54,6 +54,22 @@ describe("usePopoverDismiss", () => {
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
+    it("should call onDismiss when Tab moves focus out of the element", async () => {
+        const onDismiss = jest.fn();
+
+        render(<Probe onDismiss={onDismiss} isOpen />);
+
+        await userEvent.tab();
+
+        expect(screen.getByRole("button", { name: "inside" })).toHaveFocus();
+        expect(onDismiss).not.toHaveBeenCalled();
+
+        await userEvent.tab();
+
+        expect(screen.getByRole("button", { name: "outside" })).toHaveFocus();
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
     it("should call onDismiss when Escape is pressed", async () => {
         const onDismiss = jest.fn();
 

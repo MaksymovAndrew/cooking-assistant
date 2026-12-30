@@ -16,6 +16,8 @@ interface MoveButtonsProps {
     isFirst: boolean;
     isLast: boolean;
     onMove: (direction: MoveDirection) => void;
+    // lg gives a phone finger-sized buttons side by side
+    size?: "md" | "lg";
     buttonClassName?: string;
 }
 
@@ -28,6 +30,7 @@ export const MoveButtons: React.FC<MoveButtonsProps> = ({
     isFirst,
     isLast,
     onMove,
+    size = "md",
     buttonClassName,
 }) => {
     const { t } = useTranslation();
@@ -40,7 +43,12 @@ export const MoveButtons: React.FC<MoveButtonsProps> = ({
     };
 
     return (
-        <div className={styles["move-buttons"]}>
+        <div
+            className={cx(
+                styles["move-buttons"],
+                size === "lg" && styles["move-buttons--lg"],
+            )}
+        >
             <button
                 ref={upRef}
                 type="button"

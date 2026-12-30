@@ -1,0 +1,14 @@
+.step-number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-pill);
+    background: var(--brand-subtle);
+    color: var(--brand-text);
+    font:
+        600 13px "Geist Mono",
+        monospace;
+}

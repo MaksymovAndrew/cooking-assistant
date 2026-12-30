@@ -28,7 +28,7 @@ const mockMatchMedia = (matches: boolean) => {
 
 describe("useMediaQuery", () => {
     afterEach(() => {
-        // @ts-expect-error - restoring jsdom's default (no matchMedia)
+        // @ts-expect-error - restoring the tests' default (no matchMedia)
         delete window.matchMedia;
     });
 

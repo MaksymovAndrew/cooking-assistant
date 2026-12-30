@@ -1,0 +1,141 @@
+@use "styles/abstracts" as *;
+
+$photo-size: 52px;
+
+.cooking-history {
+    &__day {
+        margin-bottom: var(--s-5);
+    }
+
+    &__date {
+        @include section-label;
+
+        margin: 0 0 var(--s-3);
+    }
+
+    &__list {
+        @include card-surface;
+
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        list-style: none;
+    }
+
+    &__row {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--s-3);
+        padding: var(--s-3) var(--s-4);
+
+        @include respond-to(tablet) {
+            flex-wrap: nowrap;
+        }
+
+        border-bottom: 1px solid var(--border);
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--brand);
+            outline-offset: -2px;
+        }
+    }
+
+    &__photo {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: $photo-size;
+        height: $photo-size;
+        overflow: hidden;
+        border-radius: var(--r-sm);
+        background: var(--surface-2);
+        color: var(--brand-text);
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__title {
+        @include wrap-anywhere;
+
+        display: block;
+        color: var(--text);
+        font:
+            600 16px/1.35 Fraunces,
+            serif;
+        text-decoration: none;
+    }
+
+    &__title--link {
+        @include focus-ring;
+
+        @include on-hover {
+            color: var(--brand-text);
+        }
+
+        // the whole row opens the record
+        &::after {
+            position: absolute;
+            inset: 0;
+            content: "";
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px var(--s-3);
+        margin: 3px 0 0;
+        color: var(--text-2);
+        font:
+            500 13px "Geist Mono",
+            monospace;
+    }
+
+    &__note {
+        color: var(--text-muted);
+        font:
+            600 12px/18px Inter,
+            sans-serif;
+    }
+
+    &__undo {
+        position: relative;
+        z-index: 1;
+
+        // under the text on a phone, where it would squeeze a long title into a narrow column
+        flex: 1 0 calc(100% - #{$photo-size} - var(--s-3));
+        min-height: 44px;
+        margin-left: calc(#{$photo-size} + var(--s-3));
+
+        @include respond-to(tablet) {
+            flex: none;
+            margin-left: 0;
+        }
+    }
+
+    &__row--undone {
+        .cooking-history__photo {
+            opacity: 0.45;
+        }
+
+        .cooking-history__title {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .cooking-history__meta {
+            color: var(--text-muted);
+        }
+    }
+}

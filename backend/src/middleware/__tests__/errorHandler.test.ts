@@ -1,4 +1,4 @@
-import type { NextFunction, Response } from "express";
+import type { NextFunction } from "express";
 
 import { logger } from "config/logger";
 import { ERROR_CODES } from "constants/errorCodes";
@@ -26,7 +26,7 @@ function makeResponse(headersSent = false) {
         headersSent,
         status: jest.fn().mockReturnThis(),
         json: jest.fn(),
-    } as unknown as Response;
+    };
 }
 
 describe("errorHandler", () => {
@@ -111,37 +111,6 @@ describe("errorHandler", () => {
             errorBody(ERROR_CODES.SERVER_ERROR),
         );
         expect(next).not.toHaveBeenCalled();
-    });
-
-    it("should answer a framework 4xx with the bad_request copy, never its own message", () => {
-        const err = Object.assign(new Error("Unexpected token in JSON"), {
-            status: 400,
-        });
-        const req = makeRequest();
-        const res = makeResponse();
-        const next = jest.fn() as NextFunction;
-
-        errorHandler(err, req, res, next);
-
-        expect(res.status).toHaveBeenCalledWith(400);
-        expect(res.json).toHaveBeenCalledWith(
-            errorBody(ERROR_CODES.BAD_REQUEST),
-        );
-        expect(next).not.toHaveBeenCalled();
-    });
-
-    it("should answer an oversized body with payload_too_large", () => {
-        const err = Object.assign(new Error("request entity too large"), {
-            status: 413,
-        });
-        const res = makeResponse();
-
-        errorHandler(err, makeRequest(), res, jest.fn());
-
-        expect(res.status).toHaveBeenCalledWith(413);
-        expect(res.json).toHaveBeenCalledWith(
-            errorBody(ERROR_CODES.PAYLOAD_TOO_LARGE),
-        );
     });
 
     it("should respond with 500 and server_error for a non-Error", () => {

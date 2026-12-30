@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+import type { NextFunction, Request } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 
 import { AUTH_COOKIE_NAME } from "config/cookie";
@@ -10,9 +10,20 @@ import type { UserRepository } from "domain/repositories/UserRepository";
 
 type SessionVersions = Pick<UserRepository, "findSessionVersion">;
 
+export interface SessionRequest {
+    cookies?: Record<string, string | undefined>;
+    user?: Request["user"];
+}
+
+type SessionMiddleware = (
+    req: SessionRequest,
+    res: unknown,
+    next: NextFunction,
+) => Promise<void>;
+
 export interface SessionAuth {
-    authenticateToken: RequestHandler;
-    optionalAuth: RequestHandler;
+    authenticateToken: SessionMiddleware;
+    optionalAuth: SessionMiddleware;
 }
 
 // typ is checked positively: an emailed link shares the secret and must never act as a session
@@ -32,9 +43,9 @@ export function isSessionPayload(
     );
 }
 
-export function readSessionCookie(req: {
-    cookies?: Record<string, string | undefined>;
-}): string {
+export function readSessionCookie(
+    req: Pick<SessionRequest, "cookies">,
+): string {
     return req.cookies?.[AUTH_COOKIE_NAME]?.trim() ?? "";
 }
 
@@ -62,7 +73,7 @@ async function liveSessionUserId(
 }
 
 export function createSessionAuth(sessions: SessionVersions): SessionAuth {
-    const authenticateToken: RequestHandler = async (req, _res, next) => {
+    const authenticateToken: SessionMiddleware = async (req, _res, next) => {
         const token = readSessionCookie(req);
 
         if (!token) {
@@ -83,7 +94,7 @@ export function createSessionAuth(sessions: SessionVersions): SessionAuth {
         next();
     };
 
-    const optionalAuth: RequestHandler = async (req, _res, next) => {
+    const optionalAuth: SessionMiddleware = async (req, _res, next) => {
         const token = readSessionCookie(req);
         const userId = token ? await liveSessionUserId(token, sessions) : null;
 

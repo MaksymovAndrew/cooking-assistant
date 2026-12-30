@@ -65,6 +65,7 @@
         font:
             600 11px Inter,
             sans-serif;
+        white-space: nowrap;
     }
 
     &__favourite {
@@ -118,6 +119,7 @@
 
     &__row-header &__tags {
         position: static;
+        flex-wrap: wrap;
     }
 
     &__body {
@@ -152,6 +154,11 @@
         font:
             600 17px Fraunces,
             serif;
+    }
+
+    // the coloured border says it to the eye
+    &__mine {
+        @include sr-only;
     }
 
     // each item stays whole; a narrow card moves the next one to a second line

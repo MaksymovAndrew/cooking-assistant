@@ -1,17 +1,17 @@
-import { moveBefore, stepMovePair, toggleValue } from "utils/listOrder";
+import { moveTo, stepMovePair } from "utils/listOrder";
 
-describe("moveBefore", () => {
-    it("should move an item forward to just before the drop target", () => {
-        expect(moveBefore(["a", "b", "c", "d"], 0, 3)).toEqual([
+describe("moveTo", () => {
+    it("should move an item forward into the drop target's place", () => {
+        expect(moveTo(["a", "b", "c", "d"], 0, 3)).toEqual([
             "b",
             "c",
-            "a",
             "d",
+            "a",
         ]);
     });
 
-    it("should move an item backward to just before the drop target", () => {
-        expect(moveBefore(["a", "b", "c", "d"], 3, 1)).toEqual([
+    it("should move an item backward into the drop target's place", () => {
+        expect(moveTo(["a", "b", "c", "d"], 3, 1)).toEqual([
             "a",
             "d",
             "b",
@@ -22,40 +22,30 @@ describe("moveBefore", () => {
     it("should return the same list for a drop onto itself", () => {
         const list = ["a", "b"];
 
-        expect(moveBefore(list, 1, 1)).toBe(list);
+        expect(moveTo(list, 1, 1)).toBe(list);
     });
 
     it("should return the same list for a missing index", () => {
         const list = ["a", "b"];
 
-        expect(moveBefore(list, -1, 1)).toBe(list);
-    });
-});
-
-describe("toggleValue", () => {
-    it("should add a value the list lacks", () => {
-        expect(toggleValue([1, 2], 3)).toEqual([1, 2, 3]);
-    });
-
-    it("should remove a value the list holds", () => {
-        expect(toggleValue([1, 2, 3], 2)).toEqual([1, 3]);
+        expect(moveTo(list, -1, 1)).toBe(list);
     });
 });
 
 describe("stepMovePair", () => {
-    it("should land the item before its upper neighbour when moving up", () => {
+    it("should pair the item with its upper neighbour when moving up", () => {
         expect(stepMovePair(["a", "b", "c"], "b", -1)).toEqual(["b", "a"]);
     });
 
-    it("should land the lower neighbour before the item when moving down", () => {
-        expect(stepMovePair(["a", "b", "c"], "b", 1)).toEqual(["c", "b"]);
+    it("should pair the item with its lower neighbour when moving down", () => {
+        expect(stepMovePair(["a", "b", "c"], "b", 1)).toEqual(["b", "c"]);
     });
 
-    it("should swap the item with its neighbour once applied through moveBefore", () => {
+    it("should swap the item with its neighbour once applied through moveTo", () => {
         const list = ["a", "b", "c"];
         const [from, to] = stepMovePair(list, "a", 1) ?? ["", ""];
 
-        expect(moveBefore(list, list.indexOf(from), list.indexOf(to))).toEqual([
+        expect(moveTo(list, list.indexOf(from), list.indexOf(to))).toEqual([
             "b",
             "a",
             "c",

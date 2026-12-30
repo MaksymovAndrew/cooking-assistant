@@ -95,6 +95,7 @@ function createPantryRepository(): jest.Mocked<PantryRepository> {
 function createPantryConsumptionRepository(): jest.Mocked<PantryConsumptionRepository> {
     return {
         findRequirements: jest.fn(),
+        findHistory: jest.fn(),
         cook: jest.fn(),
         undo: jest.fn(),
     };

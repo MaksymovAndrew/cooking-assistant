@@ -9,9 +9,16 @@ export interface RecipeFormIngredient extends CatalogIngredientRef {
     calories_per_unit: number | null;
 }
 
+export interface RecipeFormStep {
+    // the form's own id: it keeps a step's field and focus when the step moves
+    id: number;
+    text: string;
+}
+
 export interface RecipeFormInitialValues {
     title: string;
-    content: string;
+    description: string;
+    steps: RecipeFormStep[];
     language: Locale;
     cookingHours: string;
     cookingMinutes: string;
@@ -24,7 +31,7 @@ export interface RecipeFormInitialValues {
 
 export interface RecipeFormCreateMessages {
     errorTitle: string;
-    errorDescription: string;
+    errorSteps: string;
     errorIngredients: string;
     errorType: string;
     errorCookingTimeFormat: string;
@@ -32,6 +39,7 @@ export interface RecipeFormCreateMessages {
 }
 
 export interface RecipeFormChangeMessages {
+    errorSteps: string;
     errorCookingTimeFormat: string;
     errorCookingTimeInvalid: string;
 }

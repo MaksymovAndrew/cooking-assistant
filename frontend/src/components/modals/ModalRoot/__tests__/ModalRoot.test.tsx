@@ -68,6 +68,9 @@ jest.mock("components/modals/DeleteTagModal", () =>
 jest.mock("components/modals/CookedItModal", () =>
     mockStandIn("CookedItModal"),
 );
+jest.mock("components/modals/CookIngredientsModal", () =>
+    mockStandIn("CookIngredientsModal"),
+);
 jest.mock("components/ingredients/AddIngredientModal", () =>
     mockStandIn("PantryAddIngredientModal"),
 );
@@ -198,6 +201,15 @@ const MOUNTED_BY_TYPE: {
             recipeId: 7,
             title: "Chicken teriyaki don",
             caloriesPerPortion: 620,
+        },
+    ],
+    cookIngredients: [
+        "CookIngredientsModal",
+        {
+            id: MODAL_ID,
+            type: MODAL_TYPE.cookIngredients,
+            ingredients: [],
+            portions: 2,
         },
     ],
     news: ["NewsModal", { id: MODAL_ID, type: MODAL_TYPE.news }],

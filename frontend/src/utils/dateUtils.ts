@@ -48,20 +48,20 @@ export const formatRelativeTime = (
     const minutes = Math.floor(elapsedSeconds / SECONDS_PER_MINUTE);
 
     if (minutes < 1) {
-        return t("timeAgo.justNow");
+        return t("common:timeAgo.justNow");
     }
 
     const hours = Math.floor(minutes / MINUTES_PER_HOUR);
 
     if (hours < 1) {
-        return t("timeAgo.minutes", { count: minutes });
+        return t("common:timeAgo.minutes", { count: minutes });
     }
 
     const days = Math.floor(hours / HOURS_PER_DAY);
 
     if (days < 1) {
-        return t("timeAgo.hours", { count: hours });
+        return t("common:timeAgo.hours", { count: hours });
     }
 
-    return t("timeAgo.days", { count: days });
+    return t("common:timeAgo.days", { count: days });
 };

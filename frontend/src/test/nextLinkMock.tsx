@@ -4,12 +4,14 @@ import { useRouter } from "./nextNavigationMock";
 
 interface NextLinkMockProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
     href: string;
+    replace?: boolean;
     onNavigate?: (event: { preventDefault: () => void }) => void;
 }
 
 // keeps next/link's onNavigate contract, so the unsaved-changes guard in ui/Link runs for real
 const NextLinkMock = ({
     href,
+    replace = false,
     onNavigate,
     onClick,
     children,
@@ -30,7 +32,9 @@ const NextLinkMock = ({
         });
 
         if (!navigation.prevented) {
-            router.push(href);
+            const navigate = replace ? router.replace : router.push;
+
+            navigate(href);
         }
     };
 

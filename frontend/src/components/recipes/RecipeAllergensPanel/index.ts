@@ -1,0 +1,1 @@
+export { RecipeAllergensPanel } from "./RecipeAllergensPanel";

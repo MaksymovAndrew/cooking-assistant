@@ -91,6 +91,12 @@ export const ThemeChangeConfirmModal = lazy(() =>
     })),
 );
 
+export const CookIngredientsModal = lazy(() =>
+    import("components/modals/CookIngredientsModal").then((m) => ({
+        default: m.CookIngredientsModal,
+    })),
+);
+
 export const CookedItModal = lazy(() =>
     import("components/modals/CookedItModal").then((m) => ({
         default: m.CookedItModal,

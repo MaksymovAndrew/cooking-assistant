@@ -24,7 +24,8 @@ export function recipeRow(overrides: Partial<RecipeRow> = {}): RecipeRow {
     return {
         id: 12,
         title: "Soup",
-        content: "Boil it",
+        description: null,
+        steps: ["Boil it"],
         language: "en",
         person_id: 7,
         type_id: null,
@@ -43,7 +44,8 @@ export function recipeDetailRow(
     return {
         id: 12,
         title: "Soup",
-        content: "Boil it",
+        description: null,
+        steps: ["Boil it"],
         language: "en",
         type_id: null,
         creation_date: CREATED_AT,

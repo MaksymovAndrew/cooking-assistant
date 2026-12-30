@@ -6,18 +6,22 @@ import { cx } from "utils/cx";
 
 import styles from "./Textarea.module.scss";
 
-interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextareaProps extends React.ComponentProps<"textarea"> {
     hasError?: boolean;
+    // starts one line tall and follows its text
+    autoGrow?: boolean;
 }
 
 export const Textarea: React.FC<TextareaProps> = ({
     hasError = false,
+    autoGrow = false,
     className,
     ...rest
 }) => {
     const fieldAria = useFormFieldAria(rest);
     const classNames = cx(
         styles.textarea,
+        autoGrow && styles["textarea--auto-grow"],
         hasError && styles["textarea--error"],
         className,
     );

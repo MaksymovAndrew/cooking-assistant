@@ -15,6 +15,7 @@ import { ingredientSummary } from "utils/ingredientSummary";
 import { unitName } from "utils/referenceLabels";
 
 import styles from "./AddIngredientModal.module.scss";
+import { AddIngredientStepProgress } from "./AddIngredientStepProgress";
 
 interface AddIngredientQuantityStepProps {
     ingredient: Ingredient;
@@ -25,7 +26,6 @@ interface AddIngredientQuantityStepProps {
 }
 
 const MIN_QUANTITY = 0.01;
-const FULL_PERCENT = 100;
 const QUANTITY_FIELD_ID = "add-ingredient-quantity";
 const STEP_COUNT_ID = `${QUANTITY_FIELD_ID}-step`;
 const PRODUCT_NAME_ID = `${QUANTITY_FIELD_ID}-product`;
@@ -52,32 +52,11 @@ export const AddIngredientQuantityStep: React.FC<
     return (
         <div className={styles["add-ingredient-modal__quantity-step"]}>
             {hasSeveralSteps && (
-                <div className={styles["add-ingredient-modal__progress"]}>
-                    <span
-                        id={STEP_COUNT_ID}
-                        className={styles["add-ingredient-modal__step-count"]}
-                    >
-                        {t("addIngredientModal.stepCount", {
-                            current: stepNumber,
-                            total: stepCount,
-                        })}
-                    </span>
-                    <span
-                        className={
-                            styles["add-ingredient-modal__progress-track"]
-                        }
-                        aria-hidden="true"
-                    >
-                        <span
-                            className={
-                                styles["add-ingredient-modal__progress-fill"]
-                            }
-                            style={{
-                                width: `${(stepNumber / stepCount) * FULL_PERCENT}%`,
-                            }}
-                        />
-                    </span>
-                </div>
+                <AddIngredientStepProgress
+                    labelId={STEP_COUNT_ID}
+                    stepNumber={stepNumber}
+                    stepCount={stepCount}
+                />
             )}
             <div className={styles["add-ingredient-modal__product"]}>
                 <span

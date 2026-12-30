@@ -20,6 +20,47 @@ changelogs and the tags and now track everything here against one shared version
 
 ## Unreleased
 
+## 5.6 - 2026-12-29
+
+### Backend
+
+- Fixed: a request body over the 100 KB limit is answered with 413 and the `payload_too_large` code instead of a server error.
+- Added: `GET /user-ingredients/cook` lists what you cooked, newest first, a page at a time.
+- Added: a recipe is stored as separate steps with an optional description. Existing recipes were split by their numbered lines, and the recipe requests and responses carry `steps` and `description` instead of `content`.
+- Changed: the lists of recipes and a menu's recipes no longer carry the recipe text, which nothing there showed.
+- Security: semver 7.8.6, used by the library that signs sessions, closes a slow-parsing issue.
+
+### Frontend
+
+- Added: a "Cooked" tab on the ingredients page shows what you cooked and when, day by day. A cooking can be undone from there for ten minutes, not only from the message that appears right after it.
+- Added: a step-by-step cooking view for a phone on the counter. "Cook step by step" on a recipe opens one step at a time in large text, with the ingredients for the chosen portions at hand, and keeps the screen on where the browser allows it. The last step offers "Cooked it".
+- Added: a recipe is written step by step. Every step has its own field that can be moved, removed or dragged by its handle, and a short description of the dish is optional. The recipe page shows the steps as a numbered list, and search engines get them as real steps.
+- Fixed: an ingredient or a recipe dragged onto the last row of a form's list lands last; before, it stopped one row short.
+- Fixed: the preview image of an address that is not a language (such as `/.env/opengraph-image/card`) answers 404 instead of showing the site's card.
+- Fixed: the two buttons of a dialog are always the same size, side by side when both labels fit and one under the other when they do not.
+- Fixed: the goal line of the calorie history sits at the height of a day that met the goal, and the "Today" label fits its column in every language.
+- Fixed: a screen reader now says which recipes and menus are your own; before, only the colour of the card's border told.
+- Fixed: the browser tab of the ingredients page is named "My ingredients" in the page's language; it said "heading".
+- Fixed: the calorie journal says when something was eaten ("5 min ago"); it showed a technical label instead.
+- Fixed: the calorie journal and the daily-goal dialog use the same typeface as the rest of the app.
+- Fixed: on the narrowest phones (320px) no button or label sticks out of its place in any language: the "Register" button in the header, the theme switch in the settings, the type on the profile cards and a few others.
+- Fixed: the portions on a recipe page stop at 100, the most one cooking accepts; above that, "Cooked it" was refused.
+- Fixed: "Load more" no longer shows a recipe or a menu twice when a new one was added in the meantime.
+- Fixed: a menu or a search list closes when the Tab key leaves it; before, it stayed open over the controls below.
+- Fixed: search engines can read the reset-password and verify-email pages, so their "do not index" mark takes effect.
+- Security: es-toolkit 1.54, used by the calorie charts, closes a high-severity advisory.
+- Changed: Next.js 16.5.3, which includes the 16.5.2 security release. None of the issues it fixes was found to be reachable on this site.
+- Changed: axios 1.23, Redux Toolkit 2.17, react-redux 9.3.3, i18next 27.2.17, react-i18next 18.0.5 and lucide-react 1.96.
+
+### Project
+
+- Security: in production the API signs in to the database as its own restricted role, which reads and writes data but cannot change the schema or act as an administrator. The owner's password no longer reaches the API's container.
+- Added: an end-to-end check that opens every page in all four languages on a phone and a desktop, and fails when anything scrolls sideways, spills out of its box or breaks a button label in two.
+- Changed: the recipe and menu forms, lists, statistics and pickers are built from the same shared components and styles instead of near-copies; nothing looks or works differently.
+- Changed: the minor and patch updates of the tooling released since 5.5 (Playwright 1.66.1, typescript-eslint 8.77, stylelint 18.3, Prettier 3.10.3, testcontainers 12.2.3 and others). sass 2 is held back until Next.js supports it.
+- Changed: the frontend tests are compiled by Next.js itself (`next/jest`), the same compiler that builds the site, so `@swc/core`, `@swc/jest` and `identity-obj-proxy` are gone.
+- Security: the test tools no longer pull in the vulnerable versions of glob, minimatch and parse5: Jest is pinned to glob 14, and the frontend tests run on jsdom 31. `npm audit` reports nothing, development packages included.
+
 ## 5.5 - 2026-12-11
 
 ### Backend

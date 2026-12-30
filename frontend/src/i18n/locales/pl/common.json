@@ -28,6 +28,7 @@
         "hide": "Ukryj hasło"
     },
     "contentCard": {
+        "mine": "Twoje",
         "favourite": "Do ulubionych",
         "allergens": "Alergeny",
         "containsAllergens": "Zawiera alergeny",
@@ -111,6 +112,7 @@
         "auth/new_password_same_as_current": "Nowe hasło musi się różnić od obecnego.",
         "recipe/not_found": "Tego przepisu nie ma albo został usunięty.",
         "recipe/ingredients_empty": "Dodaj co najmniej jeden składnik.",
+        "recipe/steps_empty": "Dodaj co najmniej jeden krok.",
         "recipe/ingredients_not_exist": "Co najmniej jednego składnika już nie ma.",
         "recipe/in_pantry_requires_login": "Zaloguj się, żeby dobierać przepisy do zawartości spiżarni.",
         "recipe/type_not_exist": "Ten typ przepisu już nie istnieje. Wybierz inny.",

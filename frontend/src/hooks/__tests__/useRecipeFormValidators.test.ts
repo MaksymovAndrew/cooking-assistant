@@ -6,7 +6,7 @@ import { useRecipeFormValidators } from "hooks/useRecipeFormValidators";
 
 const MESSAGES = {
     errorTitle: "Title is required.",
-    errorDescription: "Description is required.",
+    errorSteps: "Add at least one step.",
     errorIngredients: "Add at least one ingredient.",
     errorType: "Select a recipe type.",
     errorCookingTimeFormat: "Enter hours and minutes.",
@@ -14,6 +14,7 @@ const MESSAGES = {
 };
 
 const CHANGE_MESSAGES = {
+    errorSteps: "Add at least one step.",
     errorCookingTimeFormat: "Enter hours and minutes.",
     errorCookingTimeInvalid: "Cooking time is invalid.",
 };
@@ -31,7 +32,7 @@ type Values = Parameters<typeof useRecipeFormValidators>[0];
 
 const VALID: Values = {
     title: "Borscht",
-    content: "Boil beets.",
+    steps: [{ id: 1, text: "Boil beets." }],
     selectedIngredients: [BEET],
     selectedTypeId: 2,
     cookingHours: "1",

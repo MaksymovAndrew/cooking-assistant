@@ -88,5 +88,24 @@
         "loadingPantry": "Checking your pantry…",
         "cancel": "Cancel",
         "confirm": "Cooked it"
+    },
+    "tabs": {
+        "label": "Pantry sections",
+        "products": "Products",
+        "cooked": "Cooked"
+    },
+    "cookingHistory": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "portions_one": "{{count}} portion",
+        "portions_other": "{{count}} portions",
+        "menuTitle": "Menu: {{title}}",
+        "undo": "Undo",
+        "undoLabel": "Undo: {{title}}",
+        "undone": "Undone, products returned",
+        "recordDeleted": "Recipe or menu deleted",
+        "emptyTitle": "Nothing cooked yet",
+        "emptyDescription": "Press \"Cooked it\" on a recipe or a menu and it will appear here.",
+        "browseRecipes": "Browse recipes"
     }
 }

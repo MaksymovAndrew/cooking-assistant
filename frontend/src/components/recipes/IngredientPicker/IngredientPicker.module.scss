@@ -13,35 +13,14 @@
 
     // the wrapper clips, so the list's scrollbar can't poke past the rounded corner
     &__results-wrapper {
-        position: absolute;
-        top: 100%;
-        right: 0;
-        left: 0;
-        z-index: var(--z-dropdown);
-        display: flex;
-        flex-direction: column;
-        max-height: 240px;
-        margin: 4px 0 0;
-        overflow: hidden;
-        border: 1px solid var(--brand);
-        border-radius: var(--r-md);
-        background: var(--surface);
-        box-shadow: var(--e-3);
+        @include picker-dropdown;
     }
 
     &__results {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        list-style: none;
-        padding-inline-start: 0;
+        @include picker-list;
     }
 
     &__empty {
-        padding: var(--s-3) var(--s-4);
-        color: var(--text-muted);
-        font:
-            400 13px Inter,
-            sans-serif;
+        @include picker-empty;
     }
 }

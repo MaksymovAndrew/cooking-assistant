@@ -5,7 +5,8 @@ import type { RecordAuthor, RecordRating } from "./recordAuthor";
 export interface RecipeRow {
     id: number;
     title: string;
-    content: string;
+    description: string | null;
+    steps: string[];
     language: Locale;
     person_id: number;
     type_id: number | null;
@@ -35,7 +36,8 @@ export interface RecipeDetailIngredient {
 export interface RecipeDetailRow extends RecordRating {
     id: number;
     title: string;
-    content: string;
+    description: string | null;
+    steps: string[];
     language: Locale;
     type_id: number | null;
     creation_date: Date;

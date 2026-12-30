@@ -11,7 +11,7 @@ import { ModalRoot } from "components/modals";
 import IngredientsPage from "app/[locale]/(private)/ingredients/page";
 import { mockedDelete, mockedGet, mockedPut } from "test/apiClientMock";
 import { BTN_ADD_INGREDIENT } from "test/constants";
-import { renderWithProviders } from "test/router";
+import { mockNavigate, renderWithProviders } from "test/router";
 
 jest.mock("api/client");
 
@@ -64,7 +64,10 @@ const ALL_INGREDIENTS: Ingredient[] = [
 let pantry: UserIngredient[];
 let pantryFailures: number;
 
-const setup = (initialPantry: UserIngredient[] = USER_INGREDIENTS) => {
+const setup = (
+    initialPantry: UserIngredient[] = USER_INGREDIENTS,
+    address = "/ingredients",
+) => {
     pantry = initialPantry;
     mockedGet.mockImplementation((url: string) => {
         if (url === API_ROUTES.ingredients.list) {
@@ -81,6 +84,10 @@ const setup = (initialPantry: UserIngredient[] = USER_INGREDIENTS) => {
             return Promise.resolve({ data: pantry });
         }
 
+        if (url === API_ROUTES.userIngredients.cook) {
+            return Promise.resolve({ data: { items: [], total: 0 } });
+        }
+
         return Promise.reject(new Error(`unexpected GET ${url}`));
     });
 
@@ -89,6 +96,7 @@ const setup = (initialPantry: UserIngredient[] = USER_INGREDIENTS) => {
             <IngredientsPage />
             <ModalRoot />
         </>,
+        { initialEntries: [address] },
     );
 };
 
@@ -99,6 +107,13 @@ beforeEach(() => {
 const deleteMessage = `Are you sure you want to delete the ingredient "${INGREDIENT_NAME}"?`;
 
 describe("IngredientsPage", () => {
+    it("should name the browser tab after the page", async () => {
+        setup();
+        await screen.findByText(INGREDIENT_NAME);
+
+        expect(document.title).toBe("My ingredients · Cooking Assistant");
+    });
+
     it("should show a loading state instead of an empty pantry until it arrives", async () => {
         setup();
 
@@ -303,5 +318,21 @@ describe("IngredientsPage", () => {
 
         expect(screen.queryByText(INGREDIENT_NAME)).not.toBeInTheDocument();
         expect(screen.getByText(SALMON_NAME)).toBeInTheDocument();
+    });
+
+    it("should switch to the cooking history and keep it in the address", async () => {
+        setup();
+
+        await userEvent.click(screen.getByRole("radio", { name: "Cooked" }));
+
+        expect(await screen.findByText("Nothing cooked yet")).toBeVisible();
+        expect(mockNavigate).toHaveBeenCalledWith("/ingredients?tab=cooked");
+    });
+
+    it("should open on the cooking history when the address asks for it", async () => {
+        setup(USER_INGREDIENTS, "/ingredients?tab=cooked");
+
+        expect(await screen.findByText("Nothing cooked yet")).toBeVisible();
+        expect(screen.getByRole("radio", { name: "Cooked" })).toBeChecked();
     });
 });

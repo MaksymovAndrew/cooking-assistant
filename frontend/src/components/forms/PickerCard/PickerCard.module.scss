@@ -1,0 +1,68 @@
+.picker-card {
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--s-4);
+    }
+
+    &__head--stacked {
+        flex-direction: column;
+        gap: 3px;
+        align-items: flex-start;
+        margin-bottom: var(--s-2);
+    }
+
+    &__title {
+        color: var(--text);
+        font:
+            600 16px Fraunces,
+            serif;
+
+        &::after {
+            content: " *";
+            color: var(--danger);
+        }
+    }
+
+    &__count {
+        color: var(--text-muted);
+        font:
+            500 12px "Geist Mono",
+            monospace;
+    }
+
+    &__hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin: 0 0 var(--s-4);
+        color: var(--text-muted);
+        font:
+            400 13px Inter,
+            sans-serif;
+
+        svg {
+            flex: none;
+            margin-top: 2px;
+        }
+    }
+
+    &__hint--reorder {
+        margin: var(--s-4) 0 0;
+        padding-top: var(--s-3);
+        border-top: 1px solid var(--border);
+    }
+
+    &__selected {
+        margin-top: var(--s-4);
+    }
+
+    &__error {
+        margin: var(--s-3) 0 0;
+        color: var(--danger);
+        font:
+            500 13px Inter,
+            sans-serif;
+    }
+}

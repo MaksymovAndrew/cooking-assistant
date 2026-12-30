@@ -98,5 +98,26 @@
         "loadingPantry": "Проверяем запасы…",
         "cancel": "Отмена",
         "confirm": "Приготовлено"
+    },
+    "tabs": {
+        "label": "Разделы запасов",
+        "products": "Продукты",
+        "cooked": "Приготовлено"
+    },
+    "cookingHistory": {
+        "today": "Сегодня",
+        "yesterday": "Вчера",
+        "portions_one": "{{count}} порция",
+        "portions_few": "{{count}} порции",
+        "portions_many": "{{count}} порций",
+        "portions_other": "{{count}} порции",
+        "menuTitle": "Меню: {{title}}",
+        "undo": "Отменить",
+        "undoLabel": "Отменить: {{title}}",
+        "undone": "Отменено, продукты вернулись",
+        "recordDeleted": "Рецепт или меню удалены",
+        "emptyTitle": "Пока ничего не приготовлено",
+        "emptyDescription": "Нажмите «Приготовлено» в рецепте или меню, и запись появится здесь.",
+        "browseRecipes": "Смотреть рецепты"
     }
 }

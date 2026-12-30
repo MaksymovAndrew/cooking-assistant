@@ -8,6 +8,7 @@ import {
     positiveIntegerSchema,
     UNIQUE_ITEMS,
 } from "./common.schemas";
+import { limitSchema, offsetSchema } from "./query.schemas";
 
 export const pantryIngredientsSchema = z
     .array(
@@ -42,3 +43,8 @@ export const cookSchema = z
         portions,
         log_calories,
     }));
+
+export const cookingHistorySchema = z.object({
+    limit: limitSchema,
+    offset: offsetSchema,
+});

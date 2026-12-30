@@ -4,7 +4,6 @@ import { logger } from "config/logger";
 import { ERROR_CODES, type ErrorCode } from "constants/errorCodes";
 import type { Locale } from "constants/locales";
 import { AppError, ValidationError } from "domain/errors/AppError";
-import { errorField } from "domain/errors/errorField";
 import { requestLocale } from "i18n/requestLocale";
 import { translateError, translateValidationIssues } from "i18n/translate";
 
@@ -21,7 +20,8 @@ function getErrorStatus(err: unknown): number {
         return err.status;
     }
 
-    const status = errorField(err, "status");
+    // http-errors keeps status on the prototype, so an own-property read would miss it
+    const status = err instanceof Error && "status" in err ? err.status : null;
 
     return typeof status === "number" && status > 0
         ? status
@@ -60,7 +60,7 @@ function toErrorBody(err: unknown, status: number, locale: Locale): ErrorBody {
 function errorHandler(
     err: unknown,
     req: Pick<Request, "acceptsLanguages">,
-    res: Response,
+    res: Pick<Response, "headersSent" | "status" | "json">,
     next: NextFunction,
 ): void {
     const status = getErrorStatus(err);

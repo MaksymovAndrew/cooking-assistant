@@ -9,7 +9,8 @@ function makeCreationInput(
 ): RecipeCreationData {
     return {
         title: "Tomato soup",
-        content: "Boil tomatoes with stock",
+        description: null,
+        steps: ["Boil tomatoes with stock"],
         language: "uk",
         person_id: 7,
         ingredients: [{ id: 3, quantity_recipe_ingredients: 2 }],
@@ -31,6 +32,22 @@ describe("Recipe", () => {
             ERROR_CODES.RECIPE_INGREDIENTS_EMPTY,
             400,
         );
+    });
+
+    it("should throw a 400 ValidationError when a new or an edited recipe has no steps", () => {
+        const input = makeCreationInput({ steps: [] });
+        const errors = [
+            catchSyncError(() => Recipe.forCreation(input)),
+            catchSyncError(() => Recipe.forUpdate(input)),
+        ];
+
+        errors.forEach((error) => {
+            expect(error).toBeAppError(
+                ValidationError,
+                ERROR_CODES.RECIPE_STEPS_EMPTY,
+                400,
+            );
+        });
     });
 
     it("should create a recipe with all creation fields", () => {
@@ -62,7 +79,8 @@ describe("Recipe", () => {
         expect(recipe).toBeInstanceOf(Recipe);
         expect(recipe).toEqual({
             title: input.title,
-            content: input.content,
+            description: input.description,
+            steps: input.steps,
             language: "uk",
             ingredients: input.ingredients,
             type_id: input.type_id,

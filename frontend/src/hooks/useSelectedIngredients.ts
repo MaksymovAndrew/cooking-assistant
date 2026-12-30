@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import type { Ingredient } from "types/ingredient";
 import type { RecipeFormIngredient } from "types/recipeForm";
 
-import { moveBefore } from "utils/listOrder";
+import { moveTo } from "utils/listOrder";
 
 export const useSelectedIngredients = () => {
     const [selectedIngredients, setSelectedIngredients] = useState<
@@ -53,7 +53,7 @@ export const useSelectedIngredients = () => {
 
     const reorderIngredients = useCallback((fromId: number, toId: number) => {
         setSelectedIngredients((prev) =>
-            moveBefore(
+            moveTo(
                 prev,
                 prev.findIndex((i) => i.id === fromId),
                 prev.findIndex((i) => i.id === toId),

@@ -52,7 +52,7 @@ export const HorizontalScrollbar: React.FC<HorizontalScrollbarProps> = ({
                 return;
             }
 
-            // missing in jsdom and some older browsers; the document listeners below work without it
+            // missing in some older browsers; the document listeners below work without it
             if (typeof e.currentTarget.setPointerCapture === "function") {
                 e.currentTarget.setPointerCapture(e.pointerId);
             }

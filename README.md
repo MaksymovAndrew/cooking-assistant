@@ -6,15 +6,24 @@ In English, Polish, Russian and Ukrainian.
 
 **Try it:** https://cooking-assistant.app - browse without an account, sign up to keep your own.
 
+<p>
+  <img src=".github/screenshots/recipe.jpg" alt="A recipe on a desktop in the dark theme: photo, cooking time, calories and an ingredient list that scales with the portions" width="74%">
+  <img src=".github/screenshots/phone.jpg" alt="The same recipe on a phone in the light theme" width="21.3%">
+</p>
+<p>
+  <img src=".github/screenshots/recipes.jpg" alt="The list of recipes with photos, ratings, cooking time and calories" width="96%">
+</p>
+
 ## What you can do
 
-- **Recipes** - with photos, ingredients that scale with the number of portions, cooking time and
-  calories per portion. Rate other cooks' recipes, keep favourites, sort them with your own tags.
+- **Recipes** - written step by step, with photos, ingredients that scale with the number of portions,
+  cooking time and calories per portion. Cook mode shows one step at a time in large text and keeps the
+  screen on. Rate other cooks' recipes, keep favourites, sort them with your own tags.
 - **Menus** - put recipes together for breakfast, lunch or dinner. The app shows which ingredients you
   are missing and adds them to your shopping list in one go.
 - **Pantry** - what you have, how much, when you bought it and when it expires, with a heads-up for
   what needs using soon. Mark a recipe or menu "Cooked it" and its ingredients come out of the pantry,
-  oldest purchases first, with an undo.
+  oldest purchases first, with an undo and a history of what you cooked.
 - **Shopping list** - tick items off as you shop, reorder them, clear what you bought.
 - **Diet** - mark the allergens and ingredients you avoid; recipes that contain them are flagged and can
   be hidden.
@@ -116,7 +125,7 @@ fails. The deployed stack and how it is run are described in [deploy/README.md](
 - Backend: Node.js, TypeScript, Express 5, `pg`, `node-pg-migrate`, `jsonwebtoken`, `bcryptjs`, `cookie-parser`, `zod`, `helmet`, `pino`, `tsx` (dev) / `tsup` + `node` (prod)
 - Database: PostgreSQL 18, running as a container next to the app
 - Infra: Docker multi-stage builds (arm64), GHCR, GitHub Actions, Docker Compose on a self-hosted ARM server, Caddy with automatic HTTPS
-- Tests: Jest on both sides (backend ts-jest + Supertest, frontend @swc/jest + React Testing Library + jsdom, 80% coverage gate each) plus a Playwright e2e suite and a Testcontainers real-Postgres repository suite
+- Tests: Jest on both sides (backend ts-jest + Supertest, frontend next/jest + React Testing Library + jsdom, 80% coverage gate each) plus a Playwright e2e suite and a Testcontainers real-Postgres repository suite
 
 Docker must be running locally for the Testcontainers suite; GitHub-hosted CI runners already have it.
 

@@ -13,57 +13,19 @@
 
     // the wrapper clips, so the list's scrollbar can't poke past the rounded corner
     &__results-wrapper {
-        position: absolute;
-        top: 100%;
-        right: 0;
-        left: 0;
-        z-index: var(--z-dropdown);
-        display: flex;
-        flex-direction: column;
-        max-height: 240px;
-        margin: 4px 0 0;
-        overflow: hidden;
-        border: 1px solid var(--brand);
-        border-radius: var(--r-md);
-        background: var(--surface);
-        box-shadow: var(--e-3);
+        @include picker-dropdown;
     }
 
     &__results {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        list-style: none;
-        padding-inline-start: 0;
+        @include picker-list;
     }
 
     &__empty {
-        padding: var(--s-3) var(--s-4);
-        color: var(--text-muted);
-        font:
-            400 13px Inter,
-            sans-serif;
+        @include picker-empty;
     }
 
     &__result {
-        display: flex;
-        width: 100%;
-        align-items: center;
-        gap: var(--s-3);
-        padding: var(--s-3) var(--s-4);
-        border: none;
-        border-top: 1px solid var(--border);
-        background: none;
-        cursor: pointer;
-        text-align: left;
-
-        &:first-child {
-            border-top: none;
-        }
-
-        @include on-hover {
-            background: var(--brand-subtle);
-        }
+        @include picker-row;
     }
 
     &__more {
@@ -85,27 +47,10 @@
     }
 
     &__result-name {
-        @include truncate;
-
-        flex: 1;
-        color: var(--text);
-        font:
-            500 14px Inter,
-            sans-serif;
-
-        strong {
-            color: var(--brand-text);
-        }
+        @include picker-row-name;
     }
 
     &__result-type {
-        flex: none;
-        padding: 2px 8px;
-        border-radius: 6px;
-        background: var(--surface-2);
-        color: var(--text-muted);
-        font:
-            500 12px "Geist Mono",
-            monospace;
+        @include picker-row-tag;
     }
 }

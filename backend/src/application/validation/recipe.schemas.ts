@@ -8,6 +8,7 @@ import {
     idSchema,
     nonEmptyStringSchema,
     positiveIntegerSchema,
+    trimmedStringSchema,
     UNIQUE_ITEMS,
 } from "./common.schemas";
 
@@ -23,9 +24,20 @@ const recipeIngredientSchema = z
             quantity_recipe_ingredients ?? quantity ?? 1,
     }));
 
+const descriptionSchema = z
+    .string()
+    .trim()
+    .max(FIELD_LIMITS.RECIPE_DESCRIPTION_LENGTH)
+    .transform((value) => (value === "" ? null : value))
+    .nullish()
+    .transform((value) => value ?? null);
+
 export const createRecipeSchema = z.object({
     title: nonEmptyStringSchema().max(FIELD_LIMITS.RECIPE_TITLE_LENGTH),
-    content: nonEmptyStringSchema(),
+    description: descriptionSchema,
+    steps: z
+        .array(trimmedStringSchema(FIELD_LIMITS.RECIPE_STEP_LENGTH))
+        .max(FIELD_LIMITS.MAX_RECIPE_STEPS),
     language: contentLanguageSchema,
     person_id: idSchema,
     ingredients: z

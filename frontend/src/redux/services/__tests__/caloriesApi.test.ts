@@ -68,7 +68,8 @@ describe("caloriesApi", () => {
                 data: {
                     title: "Soup",
                     language: "en",
-                    content: "boil",
+                    description: null,
+                    steps: ["boil"],
                     type_id: 1,
                     cooking_time: 30,
                     calories_override: null,

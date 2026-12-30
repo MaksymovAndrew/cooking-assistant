@@ -1,9 +1,7 @@
-// jsdom ships neither; axios and the URL helpers used in tests read them at module load
-import { TextDecoder, TextEncoder } from "node:util";
+// jsdom answers media queries as a light 1024px desktop; a test that depends on one stubs it
+Reflect.deleteProperty(globalThis, "matchMedia");
 
-Object.assign(globalThis, { TextEncoder, TextDecoder });
-
-// nor object URLs, which the photo picker previews a chosen file through
+// jsdom has no object URLs, which the photo picker previews a chosen file through
 let objectUrlCount = 0;
 
 Object.assign(URL, {

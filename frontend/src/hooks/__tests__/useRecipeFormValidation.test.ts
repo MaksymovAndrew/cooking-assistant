@@ -4,7 +4,7 @@ import { useRecipeFormValidation } from "hooks/useRecipeFormValidation";
 
 const MESSAGES = {
     errorTitle: "Title is required.",
-    errorDescription: "Description is required.",
+    errorSteps: "Add at least one step.",
     errorIngredients: "Add at least one ingredient.",
     errorType: "Select a recipe type.",
     errorCookingTimeFormat: "Enter hours and minutes.",
@@ -12,13 +12,14 @@ const MESSAGES = {
 };
 
 const CHANGE_MESSAGES = {
+    errorSteps: "Add at least one step.",
     errorCookingTimeFormat: "Enter hours and minutes.",
     errorCookingTimeInvalid: "Cooking time is invalid.",
 };
 
 const VALID_CREATE = {
     title: "Borscht",
-    content: "Boil beets.",
+    steps: [{ id: 1, text: "Boil beets." }],
     selectedIngredients: [
         {
             id: 1,
@@ -40,13 +41,13 @@ describe("useRecipeFormValidation", () => {
 
         act(() => {
             result.current.validateCreate(
-                { ...VALID_CREATE, title: "", content: "" },
+                { ...VALID_CREATE, title: "", steps: [{ id: 1, text: "" }] },
                 MESSAGES,
             );
         });
 
         expect(result.current.titleError).toBe(MESSAGES.errorTitle);
-        expect(result.current.descriptionError).toBe(MESSAGES.errorDescription);
+        expect(result.current.stepsError).toBe(MESSAGES.errorSteps);
     });
 
     it("should return true and clear all errors when all create fields are valid", () => {
@@ -60,7 +61,7 @@ describe("useRecipeFormValidation", () => {
 
         expect(valid).toBe(true);
         expect(result.current.titleError).toBeNull();
-        expect(result.current.descriptionError).toBeNull();
+        expect(result.current.stepsError).toBeNull();
         expect(result.current.ingredientsError).toBeNull();
         expect(result.current.typeError).toBeNull();
         expect(result.current.cookingTimeError).toBeNull();
@@ -73,7 +74,7 @@ describe("useRecipeFormValidation", () => {
 
         act(() => {
             valid = result.current.validateChange(
-                { cookingHours: "", cookingMinutes: "" },
+                { ...VALID_CREATE, cookingHours: "", cookingMinutes: "" },
                 CHANGE_MESSAGES,
             );
         });
@@ -84,6 +85,23 @@ describe("useRecipeFormValidation", () => {
         );
     });
 
+    it("should validateChange: return false when every step is blank", () => {
+        const { result } = renderHook(() => useRecipeFormValidation());
+
+        let valid = true;
+
+        act(() => {
+            valid = result.current.validateChange(
+                { ...VALID_CREATE, steps: [{ id: 1, text: " " }] },
+                CHANGE_MESSAGES,
+            );
+        });
+
+        expect(valid).toBe(false);
+        expect(result.current.stepsError).toBe(CHANGE_MESSAGES.errorSteps);
+        expect(result.current.cookingTimeError).toBeNull();
+    });
+
     it("should validateChange: return true for a valid cooking time", () => {
         const { result } = renderHook(() => useRecipeFormValidation());
 
@@ -91,7 +109,7 @@ describe("useRecipeFormValidation", () => {
 
         act(() => {
             valid = result.current.validateChange(
-                { cookingHours: "0", cookingMinutes: "45" },
+                { ...VALID_CREATE, cookingHours: "0", cookingMinutes: "45" },
                 CHANGE_MESSAGES,
             );
         });
@@ -100,7 +118,7 @@ describe("useRecipeFormValidation", () => {
         expect(result.current.cookingTimeError).toBeNull();
     });
 
-    it("should validateChange: keep the other fields' errors and re-check only the cooking time", () => {
+    it("should validateChange: keep the other fields' errors and re-check only the steps and the cooking time", () => {
         const { result } = renderHook(() => useRecipeFormValidation());
 
         act(() => {
@@ -114,7 +132,7 @@ describe("useRecipeFormValidation", () => {
 
         act(() => {
             valid = result.current.validateChange(
-                { cookingHours: "0", cookingMinutes: "30" },
+                { ...VALID_CREATE, cookingHours: "0", cookingMinutes: "30" },
                 CHANGE_MESSAGES,
             );
         });

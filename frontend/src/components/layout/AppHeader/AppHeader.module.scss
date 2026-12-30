@@ -22,6 +22,13 @@
         height: 64px;
     }
 
+    // a guest's two controls need the room; the mark alone still links home
+    &__guest-wordmark {
+        @include respond-to-narrow-phone {
+            display: none;
+        }
+    }
+
     &__nav {
         display: none;
         margin-left: var(--s-3);

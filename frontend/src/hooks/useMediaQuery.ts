@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// the server has no window at all, and jsdom has no matchMedia
+// the server has no window at all, and the tests run without matchMedia
 const getMediaQueryList = (query: string): MediaQueryList | null =>
     typeof window === "undefined" || typeof window.matchMedia !== "function"
         ? null

@@ -1,0 +1,64 @@
+@use "styles/abstracts" as *;
+
+.stats-section {
+    &__heading {
+        margin: 0 0 var(--s-5);
+        color: var(--text);
+        letter-spacing: -0.02em;
+        font:
+            600 clamp(24px, 4vw, 28px) Fraunces,
+            serif;
+    }
+
+    // phones: one column of rows; tablets: two columns, an odd last tile spanning; desktop: one row
+    &__tiles {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-2);
+        margin-bottom: var(--s-6);
+
+        @include respond-to(tablet) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--s-4);
+
+            > :nth-child(odd):last-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @include respond-to(desktop) {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+
+            > :nth-child(odd):last-child {
+                grid-column: auto;
+            }
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--s-5);
+        margin-bottom: var(--s-5);
+
+        @include respond-to(desktop) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    &__card-title {
+        margin: 0 0 4px;
+        color: var(--text);
+        font:
+            600 16px Fraunces,
+            serif;
+    }
+
+    &__card-subtitle {
+        margin: 0 0 var(--s-5);
+        color: var(--text-muted);
+        font:
+            400 13px Inter,
+            sans-serif;
+    }
+}

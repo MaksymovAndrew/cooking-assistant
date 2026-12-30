@@ -50,6 +50,12 @@ describe("ContentCard", () => {
         expect(screen.queryByTitle(/^In /)).not.toBeInTheDocument();
     });
 
+    it("should say which records are the viewer's own, not only colour them", () => {
+        renderCard({ mine: true });
+
+        expect(screen.getByText("Yours")).toBeInTheDocument();
+    });
+
     it("should render every meta item's label", () => {
         renderCard();
 

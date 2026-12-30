@@ -35,7 +35,8 @@ describe("PgMenuRepository search (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const recipe = Recipe.forCreation({
             title: "Menu search fixture recipe",
-            content: "For menu search tests.",
+            description: null,
+            steps: ["For menu search tests."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],
@@ -200,7 +201,8 @@ describe("PgMenuRepository search (real Postgres)", () => {
         const ingredientId = await createIngredient(pool, unitId);
         const secondRecipe = Recipe.forCreation({
             title: unique("Second menu search fixture recipe"),
-            content: "For menu search tests.",
+            description: null,
+            steps: ["For menu search tests."],
             language: "en",
             person_id: ownerId,
             ingredients: [{ id: ingredientId, quantity_recipe_ingredients: 1 }],

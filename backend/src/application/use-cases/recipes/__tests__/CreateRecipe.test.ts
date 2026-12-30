@@ -1,4 +1,5 @@
 import { ERROR_CODES } from "constants/errorCodes";
+import { FIELD_LIMITS } from "constants/fieldLimits";
 import Recipe from "domain/entities/Recipe";
 import { ValidationError } from "domain/errors/AppError";
 
@@ -9,7 +10,8 @@ import { catchError } from "test/helpers/assertions";
 function makeInput(overrides = {}) {
     return {
         title: "Tomato soup",
-        content: "Boil tomatoes with stock",
+        description: null,
+        steps: ["Boil tomatoes with stock"],
         language: "pl",
         person_id: 7,
         ingredients: [{ id: 3, quantity: 2 }],
@@ -52,7 +54,8 @@ describe("CreateRecipe", () => {
         expect(recipe).toBeInstanceOf(Recipe);
         expect(recipe).toMatchObject({
             title: input.title,
-            content: input.content,
+            description: input.description,
+            steps: input.steps,
             person_id: input.person_id,
             ingredients: [{ id: 3, quantity_recipe_ingredients: 2 }],
             type_id: input.type_id,
@@ -60,6 +63,57 @@ describe("CreateRecipe", () => {
         });
         expect(recipeRepository.create).toHaveBeenCalledWith(recipe);
         expect(result).toEqual(createdRecipe);
+    });
+
+    it("should trim the text and store a blank description as none", async () => {
+        const { useCase, recipeRepository, ingredientRepository } = setup();
+
+        ingredientRepository.findExistingIds.mockResolvedValue([3]);
+
+        await useCase.execute(
+            makeInput({ description: "  ", steps: [" Chop. ", "Boil."] }),
+        );
+        const [recipe] = recipeRepository.create.mock.calls[0] as [Recipe];
+
+        expect(recipe).toMatchObject({
+            description: null,
+            steps: ["Chop.", "Boil."],
+        });
+    });
+
+    it.each([
+        [
+            "more steps than a recipe holds",
+            {
+                steps: Array.from(
+                    { length: FIELD_LIMITS.MAX_RECIPE_STEPS + 1 },
+                    () => "Stir.",
+                ),
+            },
+        ],
+        [
+            "a step longer than its limit",
+            { steps: ["a".repeat(FIELD_LIMITS.RECIPE_STEP_LENGTH + 1)] },
+        ],
+        ["a blank step", { steps: ["Chop.", " "] }],
+        [
+            "a description longer than its limit",
+            {
+                description: "a".repeat(
+                    FIELD_LIMITS.RECIPE_DESCRIPTION_LENGTH + 1,
+                ),
+            },
+        ],
+    ])("should refuse %s without creating it", async (_, overrides) => {
+        const { useCase, recipeRepository } = setup();
+
+        const error = await catchError(useCase.execute(makeInput(overrides)));
+
+        expect(error).toMatchObject({
+            status: 400,
+            code: ERROR_CODES.VALIDATION_ERROR,
+        });
+        expect(recipeRepository.create).not.toHaveBeenCalled();
     });
 
     it("should accept a manual calorie override", async () => {

@@ -6,7 +6,7 @@ import { useLocale } from "hooks/useLocale";
 
 import { HorizontalScrollbar } from "components/ui/HorizontalScrollbar";
 
-import { goalLinePercent, historyMaxValue } from "utils/calorieHistory";
+import { barShare, historyMaxValue } from "utils/calorieHistory";
 import { formatKcal } from "utils/calories";
 import type { DailyIntakeDay } from "utils/computeDailyIntake";
 import { cx } from "utils/cx";
@@ -45,21 +45,25 @@ export const CalorieHistoryBars: React.FC<CalorieHistoryBarsProps> = ({
     }, [range, days]);
 
     const maxValue = historyMaxValue(goal, days);
-    const goalLineBottom = hasHistory ? goalLinePercent(goal, maxValue) : 0;
+    const goalShare = hasHistory ? barShare(goal, maxValue) : 0;
 
     return (
         <>
             <div
-                className={styles["calorie-history-chart__goal-line"]}
-                style={{ bottom: `${goalLineBottom}%` }}
-            />
-            <div className={styles["calorie-history-chart__bars-wrapper"]}>
+                className={cx(
+                    styles["calorie-history-chart__plot"],
+                    isWeek && styles["calorie-history-chart__plot--week"],
+                )}
+            >
+                <div
+                    className={styles["calorie-history-chart__goal-line"]}
+                    style={{
+                        bottom: `calc(var(--day-space) + var(--bar-area) * ${goalShare})`,
+                    }}
+                />
                 <div
                     ref={barsRef}
-                    className={cx(
-                        styles["calorie-history-chart__bars"],
-                        isWeek && styles["calorie-history-chart__bars--week"],
-                    )}
+                    className={styles["calorie-history-chart__bars"]}
                 >
                     {days.map((day, index) => (
                         <CalorieHistoryColumn

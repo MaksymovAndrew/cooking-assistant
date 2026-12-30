@@ -16,7 +16,6 @@ test-results
 **/*.test.tsx
 src/test
 jest.config.cjs
-.swcrc
 
 # typescript
 *.tsbuildinfo

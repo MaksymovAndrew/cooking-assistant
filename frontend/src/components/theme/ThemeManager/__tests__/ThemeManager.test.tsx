@@ -48,7 +48,7 @@ describe("ThemeManager", () => {
             meta.remove();
         });
         localStorage.removeItem(THEME_STORAGE_KEY);
-        // @ts-expect-error - restoring jsdom's default (no matchMedia)
+        // @ts-expect-error - restoring the tests' default (no matchMedia)
         delete window.matchMedia;
     });
 

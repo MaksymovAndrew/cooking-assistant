@@ -53,10 +53,7 @@ describe("CreateRecipePage", () => {
 
             await screen.findByRole("option", { name: TYPE_NAME });
             await user.type(screen.getByLabelText("Title *"), TITLE);
-            await user.type(
-                screen.getByLabelText("Description *"),
-                DESCRIPTION,
-            );
+            await user.type(screen.getByLabelText("Step 1"), DESCRIPTION);
             await user.type(screen.getByLabelText(LABEL_COOKING_TIME), "0");
             await user.type(screen.getByLabelText("Minutes"), "30");
             await user.selectOptions(
@@ -87,7 +84,8 @@ describe("CreateRecipePage", () => {
                 API_ROUTES.recipes.create,
                 expect.objectContaining({
                     title: TITLE,
-                    content: DESCRIPTION,
+                    description: null,
+                    steps: [DESCRIPTION],
                     type_id: TYPE_ID,
                     calories_override: null,
                     ingredients: [{ id: INGREDIENT_ID, quantity: 1 }],

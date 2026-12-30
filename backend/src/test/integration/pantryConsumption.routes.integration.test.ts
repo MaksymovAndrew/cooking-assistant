@@ -10,6 +10,7 @@ import { authCookie, buildTestApp } from "test/helpers/testApp";
 
 const COOK_PATH = "/api/user-ingredients/cook";
 const UNDO_PATH = "/api/user-ingredients/cook/42/undo";
+const COOKED_AT = "2026-01-14T18:00:00.000Z";
 
 describe("pantry consumption routes", () => {
     it("should return 401 without a token", async () => {
@@ -19,9 +20,11 @@ describe("pantry consumption routes", () => {
             .post(COOK_PATH)
             .send({ recipe_id: 5, portions: 1 });
         const undo = await request(app).post(UNDO_PATH);
+        const history = await request(app).get(COOK_PATH);
 
         expect(cook.status).toBe(401);
         expect(undo.status).toBe(401);
+        expect(history.status).toBe(401);
     });
 
     it("should cook a recipe for the signed-in user and answer with what was used", async () => {
@@ -101,6 +104,57 @@ describe("pantry consumption routes", () => {
 
         expect(res.status).toBe(404);
         expect(res.body).toEqual(errorBody(ERROR_CODES.RECIPE_NOT_FOUND));
+    });
+
+    it("should list the signed-in user's own cookings a page at a time", async () => {
+        const { app, deps } = buildTestApp();
+        const cooking = {
+            id: 42,
+            recipe_id: 5,
+            menu_id: null,
+            title: "Soup",
+            portions: 2,
+            photo_key: null,
+            undone_at: null,
+            undo_ms_left: 1000,
+        };
+
+        deps.pantryConsumptionRepository.findHistory.mockResolvedValue({
+            items: [{ ...cooking, cooked_at: new Date(COOKED_AT) }],
+            total: 31,
+        });
+
+        const res = await request(app)
+            .get(COOK_PATH)
+            .query({ limit: 30, offset: 30 })
+            .set("Cookie", authCookie(7));
+
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({
+            items: [{ ...cooking, cooked_at: COOKED_AT }],
+            total: 31,
+        });
+        expect(
+            deps.pantryConsumptionRepository.findHistory,
+        ).toHaveBeenCalledWith(
+            7,
+            { limit: 30, offset: 30 },
+            COOKING_UNDO_WINDOW_MS,
+        );
+    });
+
+    it("should answer 400 for a page size past the limit", async () => {
+        const { app, deps } = buildTestApp();
+
+        const res = await request(app)
+            .get(COOK_PATH)
+            .query({ limit: 101 })
+            .set("Cookie", authCookie(7));
+
+        expect(res.status).toBe(400);
+        expect(
+            deps.pantryConsumptionRepository.findHistory,
+        ).not.toHaveBeenCalled();
     });
 
     it("should undo a cooking and confirm it", async () => {

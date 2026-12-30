@@ -1,50 +1,39 @@
 import type React from "react";
 
-import type { Locale } from "constants/locales";
-import type { Tag } from "types/tag";
+import type { RecipeDetails } from "types/recipe";
 
 import type { IngredientAvailability } from "hooks/useIngredientAvailability";
 
 import { CalorieDisclaimer } from "components/recipes/CalorieDisclaimer";
-import { RecipeDescriptionPanel } from "components/recipes/RecipeDescriptionPanel";
+import { RecipeAllergensPanel } from "components/recipes/RecipeAllergensPanel";
 import { RecipeIngredientsPanel } from "components/recipes/RecipeIngredientsPanel";
+import { RecipeStepsPanel } from "components/recipes/RecipeStepsPanel";
 import { RecipeTagsPanel } from "components/recipes/RecipeTagsPanel";
 
 interface RecipeDetailsSecondaryProps {
+    recipe: RecipeDetails;
     ingredientsAreaClassName: string;
     descriptionAreaClassName: string;
     availability: IngredientAvailability[];
     haveCount: number;
     missingCount: number;
-    isOwner: boolean;
     portionCount: number;
     onIncrement: () => void;
     onDecrement: () => void;
-    hasCustomCalories: boolean;
-    content: string;
-    language: Locale;
     allergens: string[];
-    recipeId: number;
-    // null for a guest - the tag panel is the viewer's own, so it stays off the page for them
-    tags: Tag[] | null;
 }
 
 export const RecipeDetailsSecondary: React.FC<RecipeDetailsSecondaryProps> = ({
+    recipe,
     ingredientsAreaClassName,
     descriptionAreaClassName,
     availability,
     haveCount,
     missingCount,
-    isOwner,
     portionCount,
     onIncrement,
     onDecrement,
-    hasCustomCalories,
-    content,
-    language,
     allergens,
-    recipeId,
-    tags,
 }) => (
     <>
         <div className={ingredientsAreaClassName}>
@@ -52,22 +41,20 @@ export const RecipeDetailsSecondary: React.FC<RecipeDetailsSecondaryProps> = ({
                 availability={availability}
                 haveCount={haveCount}
                 missingCount={missingCount}
-                isOwner={isOwner}
+                isOwner={recipe.isOwner}
                 portionCount={portionCount}
                 onIncrement={onIncrement}
                 onDecrement={onDecrement}
-                hasCustomCalories={hasCustomCalories}
+                hasCustomCalories={recipe.calories_override !== null}
             />
             <CalorieDisclaimer />
         </div>
         <div className={descriptionAreaClassName}>
-            <RecipeDescriptionPanel
-                content={content}
-                language={language}
-                allergens={allergens}
-            />
-            {tags !== null && (
-                <RecipeTagsPanel recipeId={recipeId} tags={tags} />
+            <RecipeStepsPanel recipe={recipe} portionCount={portionCount} />
+            <RecipeAllergensPanel allergens={allergens} />
+            {/* null for a guest: tags are the viewer's own */}
+            {recipe.tags !== null && (
+                <RecipeTagsPanel recipeId={recipe.id} tags={recipe.tags} />
             )}
         </div>
     </>

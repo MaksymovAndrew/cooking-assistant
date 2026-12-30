@@ -4,11 +4,16 @@
     display: flex;
     gap: var(--s-3);
 
+    @include respond-to-narrow-phone {
+        gap: var(--s-2);
+    }
+
     @include respond-to(desktop) {
         display: none;
     }
 
-    &__news {
+    // doubled: the shared button's own size rules load later
+    &__news.home-actions__news {
         position: relative;
         flex: none;
         width: 46px;
@@ -31,13 +36,18 @@
         background: var(--danger);
     }
 
-    &__menu,
-    &__recipe {
+    &__menu.home-actions__menu,
+    &__recipe.home-actions__recipe {
         flex: 1;
         min-width: 0;
         height: 46px;
         padding: 0;
         font-size: 13px;
+
+        @include respond-to-narrow-phone {
+            gap: var(--s-1);
+            font-size: 12px;
+        }
 
         @include respond-to(tablet) {
             height: 44px;

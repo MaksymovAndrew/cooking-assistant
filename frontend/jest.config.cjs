@@ -1,6 +1,10 @@
+const nextJest = require("next/jest");
+
+const createJestConfig = nextJest({ dir: __dirname });
+
 /** @type {import("jest").Config} */
-module.exports = {
-    testEnvironment: "jsdom",
+const config = {
+    testEnvironment: "<rootDir>/src/test/jsdomEnvironment.cjs",
     roots: ["<rootDir>/src"],
     testMatch: ["**/__tests__/**/*.test.ts", "**/__tests__/**/*.test.tsx"],
     setupFiles: ["<rootDir>/src/test/jest.polyfills.ts"],
@@ -14,11 +18,6 @@ module.exports = {
         "^next/navigation$": "<rootDir>/src/test/nextNavigationMock.ts",
         "^next/link$": "<rootDir>/src/test/nextLinkMock.tsx",
         "^next/headers$": "<rootDir>/src/test/nextHeadersMock.ts",
-        // the real module throws on import outside a server render
-        "^server-only$": "<rootDir>/src/test/serverOnlyMock.ts",
-        "\\.(css|less|scss|sass)$": "identity-obj-proxy",
-        "\\.(svg|png|jpg|jpeg|gif|webp|avif|ttf|woff|woff2|eot)$":
-            "<rootDir>/src/test/fileMock.ts",
         // keep in sync with tsconfig.app.json "paths"
         "^api/(.*)$": "<rootDir>/src/api/$1",
         "^app/(.*)$": "<rootDir>/src/app/$1",
@@ -34,10 +33,6 @@ module.exports = {
         "^types/(.*)$": "<rootDir>/src/types/$1",
         "^utils/(.*)$": "<rootDir>/src/utils/$1",
     },
-    transform: {
-        "^.+\\.(t|j)sx?$": ["@swc/jest"],
-    },
-    transformIgnorePatterns: ["/node_modules/(?!(axios)/)"],
     collectCoverageFrom: [
         "src/**/*.{ts,tsx}",
         "!src/**/__tests__/**",
@@ -76,3 +71,9 @@ module.exports = {
         },
     },
 };
+
+module.exports = async () => ({
+    ...(await createJestConfig(config)()),
+    // next/jest only appends to its own patterns, and those skip axios, which ships as ESM
+    transformIgnorePatterns: ["/node_modules/(?!(axios)/)"],
+});

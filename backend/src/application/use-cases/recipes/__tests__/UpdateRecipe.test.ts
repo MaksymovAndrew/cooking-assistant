@@ -9,7 +9,8 @@ import { catchError } from "test/helpers/assertions";
 function makeInput(overrides = {}) {
     return {
         title: "Tomato soup",
-        content: "Boil tomatoes with stock",
+        description: null,
+        steps: ["Boil tomatoes with stock"],
         language: "pl",
         ingredients: [{ id: 3, quantity: 2 }],
         type_id: 1,
@@ -54,7 +55,8 @@ describe("UpdateRecipe", () => {
         expect(recipe).toBeInstanceOf(Recipe);
         expect(recipe).toMatchObject({
             title: input.title,
-            content: input.content,
+            description: input.description,
+            steps: input.steps,
             ingredients: [{ id: 3, quantity_recipe_ingredients: 2 }],
             type_id: input.type_id,
             cooking_time: input.cooking_time,

@@ -8,6 +8,8 @@ import { useCookRecordMutation } from "redux/services/pantryConsumptionApi";
 import { useGetUserIngredientsQuery } from "redux/services/userIngredientsApi";
 import { closeModal } from "redux/slices/uiSlice";
 
+import { useAppRouter } from "hooks/useAppRouter";
+
 import { buildCookPreview } from "utils/cookPreview";
 
 interface CookedItTarget {
@@ -16,6 +18,7 @@ interface CookedItTarget {
     menuId?: number;
     requirements: CookRequirement[];
     initialPortions?: number;
+    returnTo?: string;
 }
 
 // the success toast, with its undo, is raised by the pantry listener once the request lands
@@ -25,8 +28,10 @@ export const useCookedIt = ({
     menuId,
     requirements,
     initialPortions,
+    returnTo,
 }: CookedItTarget) => {
     const dispatch = useAppDispatch();
+    const router = useAppRouter();
     const [portions, setPortions] = useState(
         initialPortions ?? MIN_COOKED_PORTIONS,
     );
@@ -55,6 +60,10 @@ export const useCookedIt = ({
         // stays locked after a success: the modal is closing, and the cooking is done
         if ("data" in result) {
             close();
+
+            if (returnTo) {
+                router.replace(returnTo);
+            }
 
             return;
         }

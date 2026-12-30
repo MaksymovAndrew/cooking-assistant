@@ -32,7 +32,7 @@ export async function recomputeRecipeCalories(
     const result = await client.query<RecipeRow>(
         `UPDATE recipes SET calories_computed = ${computedRecipeCalories("$1")}
          WHERE id = $1
-         RETURNING id, title, content, language, person_id, type_id, creation_date,
+         RETURNING id, title, description, steps, language, person_id, type_id, creation_date,
                    cooking_time, calories_override, calories_computed, photo_key`,
         [recipeId],
     );

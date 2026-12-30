@@ -6,14 +6,17 @@ import type { RecipeFormInitialValues } from "types/recipeForm";
 import { useDirtyRef } from "hooks/useDirtyRef";
 import { useLocale } from "hooks/useLocale";
 import { useRecipeFormValidators } from "hooks/useRecipeFormValidators";
+import { useRecipeSteps } from "hooks/useRecipeSteps";
 import { useRecordPhotoDraft } from "hooks/useRecordPhotoDraft";
 import { useSelectedIngredients } from "hooks/useSelectedIngredients";
 
 import { differsFromSnapshot } from "utils/formSnapshot";
+import { toFormSteps } from "utils/recipeSteps";
 
 const BLANK_SNAPSHOT: Omit<RecipeFormInitialValues, "language"> = {
     title: "",
-    content: "",
+    description: "",
+    steps: toFormSteps([]),
     cookingHours: "",
     cookingMinutes: "",
     selectedTypeId: null,
@@ -25,7 +28,7 @@ const BLANK_SNAPSHOT: Omit<RecipeFormInitialValues, "language"> = {
 export const useRecipeForm = () => {
     const locale = useLocale();
     const [title, setTitle] = useState("");
-    const [content, setContent] = useState("");
+    const [description, setDescription] = useState("");
     const [language, setLanguage] = useState<Locale>(locale);
     const [cookingHours, setCookingHours] = useState("");
     const [cookingMinutes, setCookingMinutes] = useState("");
@@ -38,13 +41,15 @@ export const useRecipeForm = () => {
         });
     const photo = useRecordPhotoDraft("recipe");
     const { reset: resetPhoto } = photo;
+    const { setSteps, ...stepsState } = useRecipeSteps();
+    const { steps } = stepsState;
 
     const { setSelectedIngredients, ...ingredients } = useSelectedIngredients();
     const { selectedIngredients } = ingredients;
 
     const validation = useRecipeFormValidators({
         title,
-        content,
+        steps,
         selectedIngredients,
         selectedTypeId,
         cookingHours,
@@ -54,7 +59,8 @@ export const useRecipeForm = () => {
     const setInitialValues = useCallback(
         (values: RecipeFormInitialValues) => {
             setTitle(values.title);
-            setContent(values.content);
+            setDescription(values.description);
+            setSteps(values.steps);
             setLanguage(values.language);
             setCookingHours(values.cookingHours);
             setCookingMinutes(values.cookingMinutes);
@@ -64,13 +70,14 @@ export const useRecipeForm = () => {
             resetPhoto(values.photoKey);
             setInitialSnapshot(values);
         },
-        [setSelectedIngredients, resetPhoto],
+        [setSelectedIngredients, setSteps, resetPhoto],
     );
 
     // the photo keeps its own dirty state: a picked file is not a value that serializes
     const current: RecipeFormInitialValues = {
         title,
-        content,
+        description,
+        steps,
         language,
         cookingHours,
         cookingMinutes,
@@ -87,8 +94,8 @@ export const useRecipeForm = () => {
     return {
         title,
         setTitle,
-        content,
-        setContent,
+        description,
+        setDescription,
         language,
         setLanguage,
         cookingHours,
@@ -100,6 +107,7 @@ export const useRecipeForm = () => {
         caloriesOverride,
         setCaloriesOverride,
         photo,
+        ...stepsState,
         ...ingredients,
         ...validation,
         setInitialValues,

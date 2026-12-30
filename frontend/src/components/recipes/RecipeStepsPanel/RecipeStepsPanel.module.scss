@@ -1,0 +1,66 @@
+@use "styles/abstracts" as *;
+
+.recipe-steps-panel {
+    margin-bottom: var(--s-6);
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s-3);
+        margin-bottom: var(--s-4);
+    }
+
+    &__label {
+        @include section-label;
+
+        margin: 0;
+    }
+
+    &__description {
+        @include wrap-anywhere;
+
+        margin: 0 0 var(--s-5);
+        white-space: pre-line;
+        color: var(--text-2);
+        font:
+            400 15px/1.65 Inter,
+            sans-serif;
+    }
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__step {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--s-3);
+        padding: var(--s-3) 0;
+        border-bottom: 1px solid var(--border);
+
+        &:first-child {
+            padding-top: 0;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+    }
+
+    &__text {
+        @include wrap-anywhere;
+
+        margin: 0;
+        padding-top: 1px;
+        white-space: pre-line;
+        color: var(--text);
+        font:
+            400 16px/1.6 Inter,
+            sans-serif;
+    }
+}

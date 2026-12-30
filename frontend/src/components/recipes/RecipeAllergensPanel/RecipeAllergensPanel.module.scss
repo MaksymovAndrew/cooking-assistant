@@ -1,0 +1,51 @@
+@use "styles/abstracts" as *;
+
+.recipe-allergens-panel {
+    &__label {
+        @include section-label;
+
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0 0 11px;
+    }
+
+    &__dot {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--warning);
+    }
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-2);
+    }
+
+    &__allergen {
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 13px;
+        border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+        border-radius: var(--r-pill);
+        background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+        color: var(--warning);
+        font:
+            600 12px Inter,
+            sans-serif;
+    }
+
+    &__allergen--avoided {
+        gap: 5px;
+        border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+        background: var(--brand-subtle);
+        color: var(--brand-text);
+    }
+
+    &__sr-only {
+        @include sr-only;
+    }
+}

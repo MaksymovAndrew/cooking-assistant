@@ -156,7 +156,7 @@ src/
 │   │   ├── (auth)/              login, registration, forgot-password, reset-password, verify-email;
 │   │   │                        each route's layout.tsx (AuthRouteLayout) carries the metadata its
 │   │   │                        client page cannot export. AuthPage.module.scss is shared by the group
-│   │   ├── (public)/            "/", all-recipes, all-menus, recipe/[id], menu/[id] - server
+│   │   ├── (public)/            "/", all-recipes, all-menus, recipe/[id] (+ cook), menu/[id] - server
 │   │   │                        components; each renders a client island beside it (*View.tsx)
 │   │   └── (private)/           layout.tsx = PrivateRoute; my-recipes, my-menus, add-recipe,
 │   │                            change-recipe/[id], add-menu, change-menu/[id], ingredients,
@@ -380,6 +380,7 @@ at signed-in visitors. Client-only UI with no record to read (filter popovers) k
 | `/login`, `/registration`                              | LoginPage, RegisterPage             | (auth)    |
 | `/forgot-password`, `/reset-password`, `/verify-email` | password reset / email verification | (auth)    |
 | `/all-recipes`, `/recipe/:id`                          | MainPage, RecipeDetailsPage         | (public)  |
+| `/recipe/:id/cook`                                     | CookRecipePage (cook mode)          | (public)  |
 | `/all-menus`, `/menu/:id`                              | MenuPage, MenuDetailsPage           | (public)  |
 | `/my-recipes`, `/my-menus`                             | UserRecipesPage, UserMenuPage       | (private) |
 | `/add-recipe`, `/change-recipe/:id`                    | Recipe create / edit                | (private) |

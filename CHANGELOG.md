@@ -20,6 +20,8 @@ changelogs and the tags and now track everything here against one shared version
 
 ## Unreleased
 
+## 5.6 - 2026-12-29
+
 ### Backend
 
 - Fixed: a request body over the 100 KB limit is answered with 413 and the `payload_too_large` code instead of a server error.

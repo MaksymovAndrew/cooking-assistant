@@ -2,6 +2,11 @@
     "title": "What's new",
     "newCount": "{{total}} new",
     "items": {
+        "cookStepByStep": {
+            "date": "2026-12-29",
+            "title": "Cook step by step",
+            "description": "Recipes are now written as steps, and \"Cook step by step\" shows them one at a time in large text, with the ingredients at hand and a screen that stays on. The pantry has a new \"Cooked\" tab with everything you have made, where a cooking can still be undone for ten minutes."
+        },
         "smootherDialogs": {
             "date": "2026-12-11",
             "title": "Dialogs that know when to go",

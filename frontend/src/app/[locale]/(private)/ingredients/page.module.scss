@@ -2,4 +2,8 @@
     max-width: 1280px;
     margin: 0 auto;
     padding: var(--s-6) var(--s-4);
+
+    &__tabs {
+        margin-bottom: var(--s-5);
+    }
 }

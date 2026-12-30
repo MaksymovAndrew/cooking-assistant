@@ -1,6 +1,9 @@
 import type { Pool } from "pg";
 
+import type { PaginatedResult } from "domain/repositories/pagination.types";
 import type {
+    CookingHistoryPage,
+    CookingHistoryRow,
     CookInput,
     CookRequirement,
     CookResult,
@@ -10,11 +13,20 @@ import type {
 import type { RecordSource } from "domain/repositories/recordSource";
 
 import { cook } from "./PgPantryConsumptionRepository.cook";
+import { findCookingHistory } from "./PgPantryConsumptionRepository.history";
 import { findCookRequirements } from "./PgPantryConsumptionRepository.requirements";
 import { undoCooking } from "./PgPantryConsumptionRepository.undo";
 
 export default class PgPantryConsumptionRepository implements PantryConsumptionRepository {
     constructor(private pool: Pool) {}
+
+    async findHistory(
+        personId: number,
+        page: CookingHistoryPage,
+        undoWindowMs: number,
+    ): Promise<PaginatedResult<CookingHistoryRow>> {
+        return findCookingHistory(this.pool, personId, page, undoWindowMs);
+    }
 
     async findRequirements(source: RecordSource): Promise<CookRequirement[]> {
         return findCookRequirements(this.pool, source);

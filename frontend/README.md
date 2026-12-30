@@ -384,7 +384,7 @@ at signed-in visitors. Client-only UI with no record to read (filter popovers) k
 | `/my-recipes`, `/my-menus`                             | UserRecipesPage, UserMenuPage       | (private) |
 | `/add-recipe`, `/change-recipe/:id`                    | Recipe create / edit                | (private) |
 | `/add-menu`, `/change-menu/:id`                        | Menu create / edit                  | (private) |
-| `/ingredients`                                         | IngredientsPage (pantry)            | (private) |
+| `/ingredients`                                         | IngredientsPage (pantry, cookings)  | (private) |
 | `/shopping-list`                                       | ShoppingListPage                    | (private) |
 | `/stats`                                               | StatsPage (charts)                  | (private) |
 | `/profile`, `/settings`                                | ProfilePage, SettingsPage           | (private) |
@@ -517,6 +517,11 @@ pages hand `useCookedItHandler` the ingredients they already hold (`recipeCookRe
 `menuCookRequirements` in `utils/cookPreview.ts`, a menu counting each recipe once like the server), and
 `CookedItModal` previews against the pantry query - what is taken in full, what is used up, what is not
 there and gets skipped. The calorie switch shows only when the record has calories.
+
+Past cookings are the "Cooked" tab of `/ingredients` (`?tab=cooked`), grouped by the viewer's own calendar
+day. The server says how many milliseconds are left to undo; `getCookingHistory` turns that into a deadline
+on this device's clock, so a wrong clock can't shorten or stretch it, and `useIsBefore` takes the button
+away when it passes. The server still has the last word: a refused undo refetches the list.
 
 ## Internationalization
 

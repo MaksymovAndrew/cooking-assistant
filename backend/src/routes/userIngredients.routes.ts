@@ -47,6 +47,12 @@ export default function createUserIngredientsRouter(
         purchaseHistoryController.discardPurchases,
     );
 
+    router.get(
+        ROUTES.userIngredients.cook,
+        authenticateToken,
+        pantryConsumptionController.getCookingHistory,
+    );
+
     router.post(
         ROUTES.userIngredients.cook,
         authenticateToken,

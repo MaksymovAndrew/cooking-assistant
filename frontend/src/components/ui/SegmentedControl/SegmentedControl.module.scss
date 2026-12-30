@@ -30,6 +30,19 @@
         @include focus-ring;
     }
 
+    &--lg {
+        display: grid;
+
+        @include respond-to(tablet) {
+            display: inline-grid;
+        }
+
+        .segmented-control__segment {
+            height: 38px;
+            font-size: 14px;
+        }
+    }
+
     &__segment--active {
         background: var(--brand-strong);
         color: var(--on-brand);

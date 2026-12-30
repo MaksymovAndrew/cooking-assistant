@@ -12,6 +12,7 @@ export const baseApi = createApi({
         "Recipe",
         "Menu",
         "Pantry",
+        "CookingHistory",
         "Me",
         "Calories",
         "ShoppingList",

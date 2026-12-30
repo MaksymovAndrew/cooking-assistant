@@ -14,7 +14,7 @@ export const getNextOffsetParam = (
     return loaded < lastPage.total ? loaded : undefined;
 };
 
-export const offsetPagedQuery = <TArg extends object>(url: string) => ({
+export const offsetPagedQuery = <TArg extends object | null>(url: string) => ({
     infiniteQueryOptions: {
         initialPageParam: 0,
         getNextPageParam: getNextOffsetParam,

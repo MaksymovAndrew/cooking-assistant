@@ -31,6 +31,7 @@ const SIGNED_IN_ROUTES = [
     "/add-recipe",
     "/add-menu",
     "/ingredients",
+    "/ingredients?tab=cooked",
     "/stats",
     "/shopping-list",
     "/profile",

@@ -18,6 +18,7 @@ import {
 import { createTestPool } from "./testPool";
 
 const UNDO_WINDOW_MS = 60_000;
+const PHOTO_KEY = "8d1f0a52-5b7e-4a57-9f0c-3a1f5f0f6d11";
 const JANUARY = "2026-01-01T00:00:00";
 const FEBRUARY = "2026-02-01T00:00:00";
 const MARCH = "2026-03-01T00:00:00";
@@ -330,5 +331,89 @@ describe("PgPantryConsumptionRepository (real Postgres)", () => {
         expect(await repository.cook(personId, cookInput(recipeId, []))).toBe(
             "person_not_found",
         );
+    });
+
+    it("should list only the person's own cookings, newest first and a page at a time", async () => {
+        const personId = await createPerson(pool);
+        const strangerId = await createPerson(pool);
+        const recipeId = await createRecipe(pool, personId, []);
+        const first = await cooked(personId, cookInput(recipeId, []));
+        const second = await cooked(personId, cookInput(recipeId, []));
+
+        await cooked(strangerId, cookInput(recipeId, []));
+
+        const pageOf = (offset: number) =>
+            repository.findHistory(
+                personId,
+                { limit: 1, offset },
+                UNDO_WINDOW_MS,
+            );
+        const newest = await pageOf(0);
+        const next = await pageOf(1);
+
+        expect(newest.total).toBe(2);
+        expect(newest.items[0].id).toBe(second.consumptionId);
+        expect(next.items[0].id).toBe(first.consumptionId);
+    });
+
+    it("should keep a cooking in the history after its recipe is deleted", async () => {
+        const personId = await createPerson(pool);
+        const recipeId = await createRecipe(pool, personId, []);
+        const history = async () => {
+            const { items } = await repository.findHistory(
+                personId,
+                {},
+                UNDO_WINDOW_MS,
+            );
+
+            return items[0];
+        };
+
+        await pool.query(`UPDATE recipes SET photo_key = $2 WHERE id = $1`, [
+            recipeId,
+            PHOTO_KEY,
+        ]);
+        await cooked(personId, cookInput(recipeId, []));
+
+        expect(await history()).toMatchObject({
+            recipe_id: recipeId,
+            photo_key: PHOTO_KEY,
+        });
+
+        await pool.query(`DELETE FROM recipes WHERE id = $1`, [recipeId]);
+
+        expect(await history()).toMatchObject({
+            recipe_id: null,
+            photo_key: null,
+            title: "Pancakes",
+        });
+    });
+
+    it("should say how long a cooking can still be undone", async () => {
+        const personId = await createPerson(pool);
+        const recipeId = await createRecipe(pool, personId, []);
+        const { consumptionId } = await cooked(
+            personId,
+            cookInput(recipeId, []),
+        );
+        const undoLeft = async (windowMs: number) => {
+            const { items } = await repository.findHistory(
+                personId,
+                {},
+                windowMs,
+            );
+
+            return items[0].undo_ms_left;
+        };
+
+        expect(await undoLeft(UNDO_WINDOW_MS)).toBeGreaterThan(0);
+        expect(await undoLeft(UNDO_WINDOW_MS)).toBeLessThanOrEqual(
+            UNDO_WINDOW_MS,
+        );
+        expect(await undoLeft(0)).toBe(0);
+
+        await repository.undo(personId, consumptionId, UNDO_WINDOW_MS);
+
+        expect(await undoLeft(UNDO_WINDOW_MS)).toBe(0);
     });
 });

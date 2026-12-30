@@ -98,5 +98,26 @@
         "loadingPantry": "Sprawdzamy spiżarnię…",
         "cancel": "Anuluj",
         "confirm": "Ugotowane"
+    },
+    "tabs": {
+        "label": "Sekcje spiżarni",
+        "products": "Produkty",
+        "cooked": "Ugotowane"
+    },
+    "cookingHistory": {
+        "today": "Dzisiaj",
+        "yesterday": "Wczoraj",
+        "portions_one": "{{count}} porcja",
+        "portions_few": "{{count}} porcje",
+        "portions_many": "{{count}} porcji",
+        "portions_other": "{{count}} porcji",
+        "menuTitle": "Jadłospis: {{title}}",
+        "undo": "Cofnij",
+        "undoLabel": "Cofnij: {{title}}",
+        "undone": "Cofnięto, produkty wróciły",
+        "recordDeleted": "Przepis lub jadłospis usunięty",
+        "emptyTitle": "Nic jeszcze nie ugotowano",
+        "emptyDescription": "Kliknij „Ugotowane” przy przepisie lub jadłospisie, a pojawi się tutaj.",
+        "browseRecipes": "Przeglądaj przepisy"
     }
 }

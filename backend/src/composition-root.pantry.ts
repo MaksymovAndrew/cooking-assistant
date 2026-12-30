@@ -8,6 +8,7 @@ import CookRecord from "application/use-cases/pantry/CookRecord";
 import DeletePurchase from "application/use-cases/pantry/DeletePurchase";
 import DeleteUserIngredient from "application/use-cases/pantry/DeleteUserIngredient";
 import DiscardPurchases from "application/use-cases/pantry/DiscardPurchases";
+import GetCookingHistory from "application/use-cases/pantry/GetCookingHistory";
 import GetPurchaseHistory from "application/use-cases/pantry/GetPurchaseHistory";
 import GetUserIngredients from "application/use-cases/pantry/GetUserIngredients";
 import UndoCooking from "application/use-cases/pantry/UndoCooking";
@@ -59,6 +60,9 @@ export function buildPantryControllers({
                 calorieRepository,
             ),
             undoCooking: new UndoCooking(pantryConsumptionRepository),
+            getCookingHistory: new GetCookingHistory(
+                pantryConsumptionRepository,
+            ),
         }),
     };
 }

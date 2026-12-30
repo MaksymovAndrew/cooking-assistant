@@ -23,10 +23,12 @@ changelogs and the tags and now track everything here against one shared version
 ### Backend
 
 - Fixed: a request body over the 100 KB limit is answered with 413 and the `payload_too_large` code instead of a server error.
+- Added: `GET /user-ingredients/cook` lists what you cooked, newest first, a page at a time.
 - Security: semver 7.8.6, used by the library that signs sessions, closes a slow-parsing issue.
 
 ### Frontend
 
+- Added: a "Cooked" tab on the ingredients page shows what you cooked and when, day by day. A cooking can be undone from there for ten minutes, not only from the message that appears right after it.
 - Fixed: the preview image of an address that is not a language (such as `/.env/opengraph-image/card`) answers 404 instead of showing the site's card.
 - Fixed: the two buttons of a dialog are always the same size, side by side when both labels fit and one under the other when they do not.
 - Fixed: the goal line of the calorie history sits at the height of a day that met the goal, and the "Today" label fits its column in every language.

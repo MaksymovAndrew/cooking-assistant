@@ -98,5 +98,26 @@
         "loadingPantry": "Перевіряємо запаси…",
         "cancel": "Скасувати",
         "confirm": "Приготовано"
+    },
+    "tabs": {
+        "label": "Розділи запасів",
+        "products": "Продукти",
+        "cooked": "Приготовано"
+    },
+    "cookingHistory": {
+        "today": "Сьогодні",
+        "yesterday": "Вчора",
+        "portions_one": "{{count}} порція",
+        "portions_few": "{{count}} порції",
+        "portions_many": "{{count}} порцій",
+        "portions_other": "{{count}} порції",
+        "menuTitle": "Меню: {{title}}",
+        "undo": "Скасувати",
+        "undoLabel": "Скасувати: {{title}}",
+        "undone": "Скасовано, продукти повернулися",
+        "recordDeleted": "Рецепт або меню видалено",
+        "emptyTitle": "Поки нічого не приготовано",
+        "emptyDescription": "Натисніть «Приготовано» в рецепті або меню, і запис з'явиться тут.",
+        "browseRecipes": "Переглянути рецепти"
     }
 }

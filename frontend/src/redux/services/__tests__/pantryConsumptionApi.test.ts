@@ -1,9 +1,13 @@
+import { PAGE_SIZE } from "constants/pagination";
 import type { CookSummary } from "types/pantryConsumption";
 
+import { API_ROUTES } from "api/endpoints";
+
 import { pantryConsumptionApi } from "redux/services/pantryConsumptionApi";
+import { recipesApi } from "redux/services/recipesApi";
 import { userIngredientsApi } from "redux/services/userIngredientsApi";
 
-import { mockedGet, mockedPost } from "test/apiClientMock";
+import { mockedDelete, mockedGet, mockedPost } from "test/apiClientMock";
 import { makeTestStore } from "test/store";
 
 jest.mock("api/client");
@@ -45,5 +49,28 @@ describe("pantryConsumptionApi", () => {
 
         expect(afterCooking).toBeGreaterThan(afterFirstFetch);
         expect(mockedGet.mock.calls.length).toBeGreaterThan(afterCooking);
+    });
+
+    it("should refetch the cooking history after a recipe is deleted, since its rows lose their link", async () => {
+        mockedGet.mockResolvedValue({ data: { items: [], total: 0 } });
+        mockedDelete.mockResolvedValue({ data: null });
+        const store = makeTestStore();
+        const history = store.dispatch(
+            pantryConsumptionApi.endpoints.getCookingHistory.initiate(null),
+        );
+
+        await history;
+        mockedGet.mockClear();
+
+        await store.dispatch(recipesApi.endpoints.deleteRecipe.initiate("5"));
+        await store.dispatch(
+            pantryConsumptionApi.endpoints.getCookingHistory.initiate(null),
+        );
+
+        expect(mockedGet).toHaveBeenCalledWith(
+            API_ROUTES.userIngredients.cook,
+            { params: { limit: PAGE_SIZE, offset: 0 } },
+        );
+        history.unsubscribe();
     });
 });

@@ -72,11 +72,12 @@ export const menusApi = baseApi.injectEndpoints({
                 url: API_ROUTES.menu.byId(id),
                 method: "DELETE",
             }),
-            // calorie_intake.menu_id is ON DELETE SET NULL, so cached intake logs go stale
+            // logged calories and cookings lose their link to the menu
             invalidatesTags: (_result, _error, id) => [
                 { type: MENU, id },
                 MENU_LIST,
                 "Calories",
+                "CookingHistory",
             ],
         }),
     }),

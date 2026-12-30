@@ -35,6 +35,7 @@ const invalidateRecordPhoto = (
         : [
               { type: TAG_BY_TARGET[target], id },
               listTag(TAG_BY_TARGET[target]),
+              "CookingHistory" as const,
               ...(target === "recipe" ? [{ type: TAG_BY_TARGET.menu }] : []),
           ];
 

@@ -79,6 +79,7 @@ export const recipesApi = baseApi.injectEndpoints({
                 RECIPE_LIST,
                 { type: "Menu" },
                 "Calories",
+                "CookingHistory",
             ],
         }),
     }),

@@ -1,7 +1,7 @@
 import type { ActiveModal } from "redux/slices/uiSlice";
 import { MODAL_TYPE } from "redux/slices/uiSlice";
 
-import { CookedItModal } from "./ModalRoot.lazy";
+import { CookedItModal, CookIngredientsModal } from "./ModalRoot.lazy";
 import { renderAccountModal } from "./ModalRoot.renderers.account";
 
 export const renderCookingModal = (modal: ActiveModal | null) => {
@@ -15,6 +15,17 @@ export const renderCookingModal = (modal: ActiveModal | null) => {
                 requirements={modal.requirements}
                 caloriesPerPortion={modal.caloriesPerPortion}
                 initialPortions={modal.initialPortions}
+                returnTo={modal.returnTo}
+            />
+        );
+    }
+
+    if (modal?.type === MODAL_TYPE.cookIngredients) {
+        return (
+            <CookIngredientsModal
+                modalId={modal.id}
+                ingredients={modal.ingredients}
+                portions={modal.portions}
             />
         );
     }

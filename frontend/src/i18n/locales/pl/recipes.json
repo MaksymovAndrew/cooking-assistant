@@ -214,5 +214,15 @@
         "metaFallbackDescriptionUntyped_many": "Przepis z {{count}} składników.",
         "metaFallbackDescriptionUntyped_other": "Przepis z {{count}} składnika.",
         "cookedIt": "Ugotowane"
+    },
+    "cookMode": {
+        "start": "Gotuj krok po kroku",
+        "close": "Wróć do przepisu",
+        "step": "Krok {{step}} z {{total}}",
+        "back": "Wstecz",
+        "next": "Dalej",
+        "finish": "Zakończ",
+        "askCooked": "Gotowe? Oznacz jako ugotowane, a produkty znikną ze spiżarni.",
+        "finished": "To był ostatni krok. Smacznego!"
     }
 }

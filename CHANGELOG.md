@@ -31,6 +31,7 @@ changelogs and the tags and now track everything here against one shared version
 ### Frontend
 
 - Added: a "Cooked" tab on the ingredients page shows what you cooked and when, day by day. A cooking can be undone from there for ten minutes, not only from the message that appears right after it.
+- Added: a step-by-step cooking view for a phone on the counter. "Cook step by step" on a recipe opens one step at a time in large text, with the ingredients for the chosen portions at hand, and keeps the screen on where the browser allows it. The last step offers "Cooked it".
 - Added: a recipe is written step by step. Every step has its own field that can be moved, removed or dragged by its handle, and a short description of the dish is optional. The recipe page shows the steps as a numbered list, and search engines get them as real steps.
 - Fixed: an ingredient or a recipe dragged onto the last row of a form's list lands last; before, it stopped one row short.
 - Fixed: the preview image of an address that is not a language (such as `/.env/opengraph-image/card`) answers 404 instead of showing the site's card.

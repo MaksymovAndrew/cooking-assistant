@@ -1,3 +1,5 @@
+import { PORTIONS_PARAM } from "./cooking";
+
 export const ROUTES = {
     home: "/",
     login: "/login",
@@ -10,6 +12,7 @@ export const ROUTES = {
     myRecipes: "/my-recipes",
     addRecipe: "/add-recipe",
     recipeDetails: "/recipe/:id",
+    cookRecipe: "/recipe/:id/cook",
     changeRecipe: "/change-recipe/:id",
 
     ingredients: "/ingredients",
@@ -31,6 +34,9 @@ const withId = (pattern: string, id: string | number): string =>
 
 export const recipeDetailsPath = (id: string | number): string =>
     withId(ROUTES.recipeDetails, id);
+
+export const cookRecipePath = (id: string | number, portions: number): string =>
+    `${withId(ROUTES.cookRecipe, id)}?${PORTIONS_PARAM}=${portions}`;
 
 export const changeRecipePath = (id: string | number): string =>
     withId(ROUTES.changeRecipe, id);
@@ -68,6 +74,7 @@ export const PUBLIC_PATHS: string[] = [
     ROUTES.verifyEmail,
     ROUTES.allRecipes,
     ROUTES.recipeDetails,
+    ROUTES.cookRecipe,
     ROUTES.allMenus,
     ROUTES.menuDetails,
 ];

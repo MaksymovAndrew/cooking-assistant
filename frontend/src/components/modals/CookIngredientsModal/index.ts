@@ -1,0 +1,1 @@
+export { CookIngredientsModal } from "./CookIngredientsModal";

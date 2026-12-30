@@ -296,7 +296,7 @@ Data flow: page/hook -> RTK Query hook (`redux/services/*`) -> `axiosBaseQuery` 
   record's `creation_date`; `robots.ts` disallows the private prefixes of `constants/routes.ts` in every
   language, and the `(private)` layout carries one `noindex` for the group. The pages an emailed link
   opens (`UNINDEXED_AUTH_PATHS`) are `noindex` but not disallowed: a crawler has to read a page to see
-  its `noindex`.
+  its `noindex`. The step-by-step view (`/recipe/:id/cook`) is public and `noindex` for the same reason.
 - **Link previews and structured data.** Each public route has an `opengraph-image.tsx` rendering a
   1200x630 card through `next/og` (`SocialCard`, drawn by `app/socialImage.tsx`, which loads the brand
   fonts once - Lora covers the Cyrillic Fraunces lacks, the same pairing `styles/_fonts.scss` makes for
@@ -603,6 +603,9 @@ The shared components carry it, so a page built from them gets it - build on the
   which focuses their `<main id={MAIN_CONTENT_ID}>` (`constants/landmarks.ts`); every `<nav>` has its
   own `aria-label`, and the header and tab-bar links mark the current page with `aria-current="page"`;
   a page has exactly one `h1` in every state, and a detail page's panels are `h2`.
+- **Cook mode.** `/recipe/:id/cook` is the one page outside `AppShell`: no navigation and no expiry or
+  calorie popups while cooking. The step is announced from a live region and carries the recipe's
+  `lang`; the arrow keys move between steps, and `useWakeLock` keeps the screen on.
 - **Dialogs.** `BaseModal` needs a `title` or an `ariaLabel` to compile, portals to `<body>` and makes
   `#app-root` (the `display: contents` wrapper in `providers.tsx`) inert while open; `useDialogFocus`
   hands focus back to the opener, or to `#main` when the opener is gone.

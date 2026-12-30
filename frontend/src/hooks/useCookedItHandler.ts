@@ -10,6 +10,7 @@ interface CookedItTarget {
     requirements: CookRequirement[];
     caloriesPerPortion: number | null;
     initialPortions?: number;
+    returnTo?: string;
     // read off the server-rendered record (isFavourite !== null), not the client session check
     isSignedIn: boolean;
 }

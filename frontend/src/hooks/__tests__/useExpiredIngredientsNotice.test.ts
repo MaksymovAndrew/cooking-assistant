@@ -120,7 +120,9 @@ describe("useExpiredIngredientsNotice", () => {
         });
         // top-up does not "refresh" the older lot: only the old one shows as expired
         expect(
-            modal && "ingredients" in modal ? modal.ingredients[0].lots : [],
+            modal?.type === MODAL_TYPE.expiredIngredients
+                ? modal.ingredients[0].lots
+                : [],
         ).toHaveLength(1);
     });
 

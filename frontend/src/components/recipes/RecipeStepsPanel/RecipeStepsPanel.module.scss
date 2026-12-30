@@ -3,10 +3,19 @@
 .recipe-steps-panel {
     margin-bottom: var(--s-6);
 
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s-3);
+        margin-bottom: var(--s-4);
+    }
+
     &__label {
         @include section-label;
 
-        margin: 0 0 var(--s-4);
+        margin: 0;
     }
 
     &__description {

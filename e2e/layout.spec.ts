@@ -122,6 +122,7 @@ for (const route of GUEST_ROUTES) {
 test("should lay out the recipe pages soundly", async () => {
     await expectSoundLayout(page, `/recipe/${recipeId}`);
     await expectSoundLayout(page, `/change-recipe/${recipeId}`);
+    await expectSoundLayout(page, `/recipe/${recipeId}/cook`);
 });
 
 test("should lay out the menu pages soundly", async () => {

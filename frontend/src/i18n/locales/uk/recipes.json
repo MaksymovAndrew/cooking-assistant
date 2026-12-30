@@ -214,5 +214,15 @@
         "metaFallbackDescriptionUntyped_many": "Рецепт з {{count}} інгредієнтів.",
         "metaFallbackDescriptionUntyped_other": "Рецепт з {{count}} інгредієнта.",
         "cookedIt": "Приготовано"
+    },
+    "cookMode": {
+        "start": "Готувати покроково",
+        "close": "Повернутися до рецепта",
+        "step": "Крок {{step}} з {{total}}",
+        "back": "Назад",
+        "next": "Далі",
+        "finish": "Завершити",
+        "askCooked": "Готово? Позначте страву, і продукти спишуться з ваших запасів.",
+        "finished": "Це був останній крок. Смачного!"
     }
 }

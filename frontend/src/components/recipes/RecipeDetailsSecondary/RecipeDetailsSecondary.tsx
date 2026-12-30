@@ -50,7 +50,7 @@ export const RecipeDetailsSecondary: React.FC<RecipeDetailsSecondaryProps> = ({
             <CalorieDisclaimer />
         </div>
         <div className={descriptionAreaClassName}>
-            <RecipeStepsPanel recipe={recipe} />
+            <RecipeStepsPanel recipe={recipe} portionCount={portionCount} />
             <RecipeAllergensPanel allergens={allergens} />
             {/* null for a guest: tags are the viewer's own */}
             {recipe.tags !== null && (

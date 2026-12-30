@@ -16,13 +16,14 @@ In English, Polish, Russian and Ukrainian.
 
 ## What you can do
 
-- **Recipes** - with photos, ingredients that scale with the number of portions, cooking time and
-  calories per portion. Rate other cooks' recipes, keep favourites, sort them with your own tags.
+- **Recipes** - written step by step, with photos, ingredients that scale with the number of portions,
+  cooking time and calories per portion. Cook mode shows one step at a time in large text and keeps the
+  screen on. Rate other cooks' recipes, keep favourites, sort them with your own tags.
 - **Menus** - put recipes together for breakfast, lunch or dinner. The app shows which ingredients you
   are missing and adds them to your shopping list in one go.
 - **Pantry** - what you have, how much, when you bought it and when it expires, with a heads-up for
   what needs using soon. Mark a recipe or menu "Cooked it" and its ingredients come out of the pantry,
-  oldest purchases first, with an undo.
+  oldest purchases first, with an undo and a history of what you cooked.
 - **Shopping list** - tick items off as you shop, reorder them, clear what you bought.
 - **Diet** - mark the allergens and ingredients you avoid; recipes that contain them are flagged and can
   be hidden.

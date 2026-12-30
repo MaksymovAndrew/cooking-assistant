@@ -29,9 +29,31 @@ const RECIPE: RecipeDetails = {
     author: TEST_AUTHOR,
 };
 
+const COOK_LINK = { name: "Cook step by step" };
+
 describe("RecipeStepsPanel", () => {
+    it("should lead to the step-by-step view with the portions chosen on the page", () => {
+        renderWithRouter(<RecipeStepsPanel recipe={RECIPE} portionCount={3} />);
+
+        expect(screen.getByRole("link", COOK_LINK)).toHaveAttribute(
+            "href",
+            "/recipe/1/cook?portions=3",
+        );
+    });
+
+    it("should not offer a step-by-step view of a single step", () => {
+        renderWithRouter(
+            <RecipeStepsPanel
+                recipe={{ ...RECIPE, steps: ["Сварить."] }}
+                portionCount={1}
+            />,
+        );
+
+        expect(screen.queryByRole("link", COOK_LINK)).not.toBeInTheDocument();
+    });
+
     it("should list the steps in order, marked with the recipe's own language", () => {
-        renderWithRouter(<RecipeStepsPanel recipe={RECIPE} />);
+        renderWithRouter(<RecipeStepsPanel recipe={RECIPE} portionCount={1} />);
 
         const list = screen.getByRole("list");
 

@@ -188,5 +188,15 @@
         "metaFallbackDescriptionUntyped_one": "A recipe with {{count}} ingredient.",
         "metaFallbackDescriptionUntyped_other": "A recipe with {{count}} ingredients.",
         "cookedIt": "Cooked it"
+    },
+    "cookMode": {
+        "start": "Cook step by step",
+        "close": "Back to the recipe",
+        "step": "Step {{step}} of {{total}}",
+        "back": "Back",
+        "next": "Next",
+        "finish": "Finish",
+        "askCooked": "Finished? Mark it cooked and the products will come out of your pantry.",
+        "finished": "That was the last step. Enjoy your meal!"
     }
 }

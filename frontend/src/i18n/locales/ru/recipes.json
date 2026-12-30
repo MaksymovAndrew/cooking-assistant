@@ -214,5 +214,15 @@
         "metaFallbackDescriptionUntyped_many": "Рецепт из {{count}} ингредиентов.",
         "metaFallbackDescriptionUntyped_other": "Рецепт из {{count}} ингредиента.",
         "cookedIt": "Приготовлено"
+    },
+    "cookMode": {
+        "start": "Готовить по шагам",
+        "close": "Вернуться к рецепту",
+        "step": "Шаг {{step}} из {{total}}",
+        "back": "Назад",
+        "next": "Дальше",
+        "finish": "Завершить",
+        "askCooked": "Готово? Отметьте блюдо, и продукты спишутся из ваших запасов.",
+        "finished": "Это был последний шаг. Приятного аппетита!"
     }
 }

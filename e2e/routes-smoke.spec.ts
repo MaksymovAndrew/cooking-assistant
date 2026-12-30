@@ -165,6 +165,16 @@ test("should render /recipe/:id", async () => {
     ).toBeVisible();
 });
 
+test("should render /recipe/:id/cook for a guest too", async () => {
+    await guestPage.goto(`/recipe/${recipeId}/cook`);
+    await expect(
+        guestPage.getByRole("heading", { name: `Routes recipe ${runId}` }),
+    ).toBeVisible();
+    await expect(
+        guestPage.getByRole("button", { name: "Finish" }),
+    ).toBeVisible();
+});
+
 test("should render /change-recipe/:id", async () => {
     await page.goto(`/change-recipe/${recipeId}`);
     await expect(
@@ -197,8 +207,12 @@ test("should render the not-found page for an unknown route", async () => {
 
 test("should answer a recipe that does not exist with a real 404", async () => {
     const response = await page.goto(`/recipe/${MISSING_RECIPE_ID}`);
+    const cookResponse = await page.request.get(
+        `/recipe/${MISSING_RECIPE_ID}/cook`,
+    );
 
     expect(response?.status()).toBe(HTTP_NOT_FOUND);
+    expect(cookResponse.status()).toBe(HTTP_NOT_FOUND);
     await expect(
         page.getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();

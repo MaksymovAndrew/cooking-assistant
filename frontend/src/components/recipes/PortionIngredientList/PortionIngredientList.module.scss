@@ -1,0 +1,38 @@
+@use "styles/abstracts" as *;
+
+.portion-ingredient-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__row {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--s-3);
+        padding: var(--s-3) 0;
+        border-bottom: 1px solid var(--border);
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    &__name {
+        @include wrap-anywhere;
+
+        min-width: 0;
+        color: var(--text);
+        font:
+            400 16px/1.4 Inter,
+            sans-serif;
+    }
+
+    &__amount {
+        flex: none;
+        color: var(--text-2);
+        white-space: nowrap;
+        font:
+            500 14px/1.6 "Geist Mono",
+            monospace;
+    }
+}
